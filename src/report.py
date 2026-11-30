@@ -155,6 +155,7 @@ padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none
 .note{font-size:12px;color:var(--text-muted)}
 .bar{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--series-1)}
 details summary{cursor:pointer;color:var(--text-secondary);font-size:13px}
+details.card>summary{list-style-position:inside}details.card>summary h2{margin:0}h3{font-size:14px;margin:12px 0 4px;color:var(--text-secondary)}
 """
 
 JS = r"""
@@ -329,6 +330,17 @@ def _verdict_html(data: dict) -> str:
     return out
 
 
+def _fold(sec: str) -> str:
+    """把 <section class='card'><h2>標題</h2>… 換成預設收合的 <details>。"""
+    if not sec.startswith("<section class='card'><h2>"):
+        return sec
+    i = sec.index("</h2>")
+    title = sec[len("<section class='card'><h2>"):i]
+    body = sec[i + 5:]
+    body = body[: body.rindex("</section>")]
+    return f"<details class='card'><summary><h2 style='display:inline'>{title}</h2></summary>{body}</details>"
+
+
 def _robust_html(data: dict) -> str:
     rb = data.get("robustness") or {}
     var = rb.get("variants") or {}
@@ -343,22 +355,21 @@ def _robust_html(data: dict) -> str:
             if not r.get("months"):
                 continue
             ok = r.get("beats_random") and r.get("beats_ew") and r.get("beats_bench")
-            trs.append(f"<tr><td>{html.escape(r['name'])}</td><td>{_pct(r['pick_hit'])}</td><td>{_pct(r['baseline_hit'])}</td>"
-                       f"<td>{_pct(r['cagr'], 1, True)}</td><td>{_pct(r['ew_cagr'], 1, True)}</td>"
-                       f"<td>{_pct(r.get('bench_cagr'), 1, True)}</td>"
+            trs.append(f"<tr><td>{html.escape(r['name'])}</td><td>{_pct(r['pick_hit'])}</td>"
+                       f"<td>{_pct(r['cagr'], 1, True)}</td>"
                        f"<td class='{'win' if ok else 'lose'}'>{'✓' if ok else '✗'}</td></tr>")
         v = (rb.get("verdict") or {}).get(s, "none")
         fl = (rb.get("failed") or {}).get(s) or []
         fl_txt = f"未通過：{'、'.join(html.escape(x) for x in fl)}" if fl else "全部通過"
         panes.append(f"<div data-pane='robust' data-key='{s}' {'hidden' if i else ''}>"
                      f"<p class='sub'><b>{s} {names[s]}</b>：{ROBUST_TEXT[v]}（{fl_txt}）</p>"
-                     "<div class='scroll'><table><tr><th>變化</th><th>選股勝率</th><th>隨機基準</th><th>年化</th>"
-                     f"<th>等權重</th><th>{data['config']['bench']}</th><th>三者都贏</th></tr>{''.join(trs)}</table></div></div>")
+                     "<div class='scroll'><table><tr><th>變化</th><th>勝率</th><th>年化</th>"
+                     f"<th>三者都贏</th></tr>{''.join(trs)}</table></div></div>")
     return (f"<section class='card'><h2>穩健度檢查（共同期間）</h2>"
             "<p class='sub'>好的策略在不同成本、檔數、流動性門檻下都應該站得住，而不是只在預設值才有效。"
             "這些變化在看結果前就固定，不依結果挑參數。</p>"
             f"<div class='tabs' data-group='robust'>{tabs}</div>{''.join(panes)}"
-            "<p class='note'>成本 ×1.5、×2 用來模擬滑價與較差的成交價（回測以收盤價成交）。</p></section>")
+            "<p class='note'>三者＝隨機選股、全部合格股票等權重、0050。成本 ×1.5、×2 用來模擬滑價與較差的成交價（回測以收盤價成交）。</p></section>")
 
 
 def _live_track_html(data: dict) -> str:
@@ -375,9 +386,9 @@ def _live_track_html(data: dict) -> str:
                 f"<td class='{_sign_cls((t['strategies'].get(s) or {}).get('port_ret'))}'>"
                 f"{_pct((t['strategies'].get(s) or {}).get('port_ret'), 1, True)}</td>" for s in STRATEGIES)
             late = " *" if t.get("late") else ""
-            rows.append(f"<tr><td>{t['month']}{late}</td><td>{st}</td>{cells}"
+            rows.append(f"<tr><td>{t['month'][2:]}{late}<br><span class='note'>{st}</span></td>{cells}"
                         f"<td class='{_sign_cls(t.get('bench_ret'))}'>{_pct(t.get('bench_ret'), 1, True)}</td></tr>")
-        head = ("<tr><th>月份</th><th>狀態</th>" + "".join(f"<th>{s}</th>" for s in STRATEGIES)
+        head = ("<tr><th>月份</th>" + "".join(f"<th>{s}</th>" for s in STRATEGIES)
                 + f"<th>{data['config']['bench']}</th></tr>")
         body = (f"<div class='scroll'><table>{head}{''.join(rows)}</table></div>"
                 "<p class='note'>* 該月是在決策日之後才開始記錄，不算事前預測。報酬已扣成本。</p>")
@@ -408,21 +419,27 @@ def render(data: dict) -> str:
 
     # 策略比較表
     def row(s, sm):
+        tag = f"<td><span class='sw' style='background:{COLORS[s]}'></span>{s}</td>"
         if not sm:
-            return f"<tr><td><span class='sw' style='background:{COLORS[s]}'></span>{s} {names[s]}</td><td colspan=8 class='no'>資料不足</td></tr>"
+            return f"<tr>{tag}<td colspan=5 class='no'>資料不足</td></tr>"
         ok = sm["pick_hit"] >= data["config"]["target"]
-        return (f"<tr><td><span class='sw' style='background:{COLORS[s]}'></span>{s} {names[s]}</td>"
-                f"<td class='{'ok' if ok else ''}'>{_pct(sm['pick_hit'])}{' ✓' if ok else ''}</td>"
-                f"<td>{_pct(sm['last12_hit'])}</td><td>{_pct(sm['month_win'])}</td>"
-                f"<td>{_pct(sm['cagr'], 1, True)}</td><td>{_pct(sm.get('ew_cagr'), 1, True)}</td><td>{_pct(sm['bench_cagr'], 1, True)}</td>"
-                f"<td>{_pct(sm['mdd'])}</td><td>{_num(sm['t_stat'])}</td></tr>")
-    head = ("<tr><th>策略</th><th>選股勝率</th><th>近12月</th><th>月勝率</th><th>年化</th><th>等權重年化</th>"
-            f"<th>{data['config']['bench']}年化</th><th>最大回撤</th><th>t值</th></tr>")
+        return (f"<tr>{tag}<td class='{'ok' if ok else ''}'>{_pct(sm['pick_hit'])}{' ✓' if ok else ''}</td>"
+                f"<td>{_pct(sm['cagr'], 1, True)}</td><td>{_pct(sm.get('ew_cagr'), 1, True)}</td>"
+                f"<td>{_pct(sm['bench_cagr'], 1, True)}</td><td>{_num(sm['t_stat'])}</td></tr>")
+
+    def row_more(s, sm):
+        if not sm:
+            return ""
+        return (f"<tr><td><span class='sw' style='background:{COLORS[s]}'></span>{s}</td><td>{_pct(sm['last12_hit'])}</td>"
+                f"<td>{_pct(sm['month_win'])}</td><td>{_pct(sm['mdd'])}</td><td>{sm['months']}</td></tr>")
+    head = (f"<tr><th>策略</th><th>選股勝率</th><th>年化</th><th>等權重</th><th>{data['config']['bench']}</th><th>t值</th></tr>")
+    head_more = "<tr><th>策略</th><th>近12月勝率</th><th>月勝率</th><th>最大回撤</th><th>月數</th></tr>"
     tbl_com = "".join(row(s, com.get(s)) for s in names)
     rec = data.get("summary_recent") or {}
     tbl_rec = "".join(row(s, rec.get(s)) for s in names)
     rec_any = next((v for v in rec.values() if v), {})
     tbl_full = "".join(row(s, full.get(s)) for s in names)
+    tbl_more = "".join(row_more(s, com.get(s)) for s in names)
 
     # 逐年
     yrs = sorted({y["year"] for ys in data["years"].values() for y in ys})
@@ -477,36 +494,38 @@ def render(data: dict) -> str:
 <title>台股 20 日預測回測</title><style>{CSS}</style></head>
 <body><div class="viz-root"><main>
 <h1>台股 20 日選股回測</h1>
-<div class="sub"><a href="today.html">今日盤勢與預測 →</a></div>
+<div class="sub"><a href="today.html">← 今日盤勢與預測</a></div>
 <div class="sub">資料至 {data['data_until']}・更新於 {data['generated']}・每月選 {data['config']['top_n']} 檔・來回成本 {_pct(data['config']['cost'], 3)}・<span class="up">紅＝漲</span> <span class="down">綠＝跌</span></div>
 
 <section class="card">{kpi}</section>
 
-<section class="card"><h2>策略比較（共同期間）</h2><div class="scroll"><table>{head}{tbl_com}</table></div>
-<p class="note">選股勝率＝選中個股（扣成本）跑贏 {data['config']['bench']} 的比例。t 值 &gt; 2 代表勝率明顯高於隨機選股，不太可能是運氣。
-等權重年化＝每月平均持有全部合格股票（同樣扣成本），用來檢查策略是不是只靠等權重、偏中小型股贏 {data['config']['bench']}。</p>
+<section class="card"><h2>策略比較（共同期間）</h2><div class="legend">{legend}</div>
+<div class="scroll"><table>{head}{tbl_com}</table></div>
 <h2 style="margin-top:14px">近 4 年（{rec_any.get('start', '—')}～{rec_any.get('end', '—')}）</h2>
 <div class="scroll"><table>{head}{tbl_rec}</table></div>
-<p class="note">全期間的平均可能被早期表現撐起來；這張表只看最後 {RECENT_MONTHS} 個月，確認優勢是否還在。</p>
-<details><summary>各策略完整期間</summary><div class="scroll"><table>{head}{tbl_full}</table></div></details></section>
-
-<section class="card"><h2>近 12 個月選股勝率</h2><div class="legend">{legend}<span>虛線＝全市場平均</span></div>
-<div class="chart" id="c-hit"></div></section>
+<details><summary>指標說明與更多數字</summary>
+<p class="note">選股勝率＝選中個股（扣成本）跑贏 {data['config']['bench']} 的比例。t 值 &gt; 2 代表勝率明顯高於隨機選股，不太可能是運氣。
+等權重年化＝每月平均持有全部合格股票（同樣扣成本），用來檢查策略是不是只靠等權重、偏中小型股贏 {data['config']['bench']}。
+近 4 年只看最後 {RECENT_MONTHS} 個月，確認優勢是否還在。</p>
+<div class="scroll"><table>{head_more}{tbl_more}</table></div>
+<h3>各策略完整期間</h3><div class="scroll"><table>{head}{tbl_full}</table></div></details></section>
 
 <section class="card"><h2>累積淨值</h2><div class="legend">{legend}<span>虛線＝{data['config']['bench']}</span></div>
 <div class="chart" id="c-nav"></div></section>
 
-<section class="card"><h2>三個策略的本月清單</h2>{live_html}</section>
-<section class="card"><h2>上個完整月份結果</h2>{last_html}</section>
+<details class="card"><summary><h2 style="display:inline">近 12 個月選股勝率</h2></summary><div class="legend">{legend}<span>虛線＝全市場平均</span></div>
+<div class="chart" id="c-hit"></div></details>
 
-<section class="card"><h2>逐年選股勝率</h2><div class="scroll"><table>{ytbl}</table></div></section>
+<details class="card"><summary><h2 style="display:inline">三個策略的本月清單</h2></summary>{live_html}</details>
+<details class="card"><summary><h2 style="display:inline">上個完整月份結果</h2></summary>{last_html}</details>
+<details class="card"><summary><h2 style="display:inline">逐年選股勝率</h2></summary><div class="scroll"><table>{ytbl}</table></div></details>
 
-{_robust_html(data)}
-{_live_track_html(data)}
-<section class="card"><h2>資料狀態</h2>{_quality_html(data)}
+{_fold(_robust_html(data))}
+{_fold(_live_track_html(data))}
+<details class="card"><summary><h2 style="display:inline">資料狀態</h2></summary>{_quality_html(data)}
 <div class="bar"><i style="width:{prog * 100:.1f}%"></i></div>
 <p class="sub">歷史交易日 {done}/{total}（{_pct(prog, 0)}），連續完整至 {upd.get('contiguous_until') or '—'}。最近一次抓取 {upd.get('run_at', '—')}。</p>
-<details><summary>抓取紀錄</summary><ul class="note">{upd_log}</ul></details></section>
+<details><summary>抓取紀錄</summary><ul class="note">{upd_log}</ul></details></details>
 
 <p class="note">僅供研究，不構成投資建議。回測未計入流動性衝擊與減資等特殊事件；過去績效不代表未來。</p>
 </main></div>

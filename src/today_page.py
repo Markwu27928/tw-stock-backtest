@@ -1,4 +1,10 @@
-"""產生 docs/today.html：今日盤勢與預測紀錄。"""
+"""產生 docs/today.html：今日盤勢與預測紀錄。
+
+版面原則（手機為主）：
+- 最上方「今日重點」一眼看完：大盤、兩個預測與結果、規則有沒有買賣訊號、要留意的事
+- 每個區塊只放結論，細節收進「展開」
+- 不用寬表格，規則部位改成每檔一張小卡
+"""
 from __future__ import annotations
 
 import html
@@ -10,6 +16,24 @@ from .mkt_models import NAMES
 from .report import CSS, _pct, _sign_cls
 
 WD = "一二三四五六日"
+NAMES_RULE = {"0050": "元大台灣50", "2330": "台積電", "2317": "鴻海", "2454": "聯發科", "1717": "長興"}
+LOW_ACC = 0.6          # 同幅度命中率低於這個值：接近擲硬幣
+
+EXTRA_CSS = """
+.big{font-size:22px;font-weight:700;margin:4px 0}
+h3{font-size:14px;margin:12px 0 4px;color:var(--text-secondary)}
+.kv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--border);border-radius:999px;padding:2px 9px;font-size:12.5px;white-space:nowrap}
+.warn{color:var(--series-2);font-weight:600}
+.pt{list-style:none;padding:0;margin:0}
+.pt li{padding:7px 0;border-bottom:1px solid var(--grid);font-size:14.5px}
+.pt li:last-child{border-bottom:0}
+.pt b.k{display:inline-block;min-width:4.6em;color:var(--text-secondary);font-weight:500}
+.asset{padding:9px 0;border-top:1px solid var(--grid)}
+.asset .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.asset .l{font-size:13px;color:var(--text-secondary);margin-top:2px}
+details>summary{margin-top:8px}
+"""
 
 
 def _days() -> list[dict]:
@@ -40,6 +64,16 @@ def _arrow(up):
     return "<span class='up'>▲ 漲</span>" if up else "<span class='down'>▼ 跌</span>"
 
 
+def _hit(p: dict) -> str:
+    if p.get("hit") is None:
+        return "待收盤"
+    return "<b class='ok'>✓ 命中</b>" if p["hit"] else "✗ 未中"
+
+
+def _rerun(p: dict) -> str:
+    return f"（{p['rerun_at']} 重新計算）" if p.get("rerun_at") else ""
+
+
 def live_record(days: list[dict], key: str) -> dict:
     hits = [d[key]["hit"] for d in days if (d.get(key) or {}).get("hit") is not None]
     last20 = hits[-20:]
@@ -52,77 +86,73 @@ def _stats_table(stats: dict, chosen: str | None) -> str:
         return "<p class='note'>回測資料尚未建立。</p>"
     rows = "".join(
         f"<tr><td>{NAMES.get(m, m)}{' ✓' if m == chosen else ''}</td><td>{_pct(v.get('acc'))}</td>"
-        f"<td>{_pct(v.get('acc_250'))}</td><td>{v.get('n', 0)}</td></tr>" for m, v in stats.items())
-    return ("<div class='scroll'><table><tr><th>方法</th><th>回測命中率</th><th>近 250 天</th><th>天數</th></tr>"
+        f"<td>{_pct(v.get('acc_250'))}</td></tr>" for m, v in stats.items())
+    return ("<div class='scroll'><table><tr><th>方法</th><th>回測命中率</th><th>近 250 天</th></tr>"
             f"{rows}</table></div><p class='note'>✓＝目前採用（回測命中率最高；平手時用較簡單的方法）。"
-            "回測從 2019 年起逐月滾動，只用過去資料訓練。</p>")
+            "2019 年起逐月滾動，只用過去資料訓練。</p>")
 
 
-def _rerun(p: dict) -> str:
-    return f"（{p['rerun_at']} 重新計算）" if p.get("rerun_at") else ""
+def _conf(p: dict) -> str:
+    """一句話的信心：同幅度命中率；過低時警告。"""
+    acc = p.get("bucket_acc")
+    if acc is None:
+        return f"收漲機率 {_pct(p.get('prob_up'), 0)}" if p.get("prob_up") is not None else ""
+    s = f"同幅度命中率 {_pct(acc, 0)}"
+    return f"<span class='warn'>{s}，接近擲硬幣</span>" if acc < LOW_ACC else s
 
 
-def _prob_line(p: dict) -> str:
-    """規則型方法顯示歷史比例，模型顯示模型機率；舊紀錄沒有 prob_kind 時不顯示 0%/100%。"""
+def _prob_detail(p: dict) -> str:
     kind, prob, n = p.get("prob_kind"), p.get("prob_up"), p.get("prob_n")
     if kind == "history" and prob is not None and p.get("bucket"):
         what = {"night_ret": "台指期夜盤", "r_at": "09:40 當下"}.get(p.get("bucket_feat"), "訊號")
-        acc = p.get("bucket_acc")
-        warn_ = ("<p class='sub'>⚠️ 這種小幅度時，這個方法的歷史命中率只有 "
-                 f"<b>{_pct(acc, 0)}</b>，接近擲硬幣，參考價值低。</p>") if acc is not None and acc < 0.6 else ""
         return (f"<p class='sub'>{what}漲跌 {_pct(p.get('bucket_value'), 2, True)}（幅度{p['bucket']}）："
-                f"歷史上同方向、同幅度的 {n:,} 天中，收漲 <b>{_pct(prob, 0)}</b>（收跌 {_pct(1 - prob, 0)}）。"
-                f"這個幅度下的命中率 {_pct(acc, 0)}（{p.get('bucket_n', 0):,} 天）。</p>{warn_}")
-    if kind == "history" and prob is not None:
-        return (f"<p class='sub'>歷史上出現同樣訊號的 {n:,} 天中，收漲的比例是 <b>{_pct(prob, 0)}</b>"
-                f"（收跌 {_pct(1 - prob, 0)}）</p>")
+                f"歷史上同方向、同幅度的 {n:,} 天中收漲 {_pct(prob, 0)}；這個幅度下的命中率 "
+                f"{_pct(p.get('bucket_acc'), 0)}（{p.get('bucket_n', 0):,} 天）。</p>")
     if kind == "model" and prob is not None:
-        return f"<p class='sub'>模型估計收漲機率 <b>{_pct(prob, 0)}</b></p>"
+        return f"<p class='sub'>模型估計收漲機率 {_pct(prob, 0)}。</p>"
     return ""
 
 
+# ---------------------------------------------------------------- 各區塊
 def _preopen_html(p: dict, meta: dict) -> str:
     if not p:
-        return "<p class='note'>今天的開盤前預測尚未產生（每個交易日約 08:20）。</p>"
+        return "<p class='note'>尚未產生（每個交易日約 08:20）。</p>"
     if p.get("status") == "no_model":
         return "<p class='note'>預測模型的歷史資料還在建立中，今天沒有開盤前預測。</p>"
     if p.get("status") != "ok":
         return "<p class='note'>今天沒有開盤前預測（可能休市，或期貨夜盤資料尚未公布）。</p>"
     x = p["inputs"]
-    res = ""
-    if p.get("hit") is not None:
-        res = f"<p class='sub'>收盤結果：{_arrow(p['actual_up'])}，預測{'<b class=ok>命中</b>' if p['hit'] else '未命中'}</p>"
-    return (f"<p class='big'>{_arrow(p['pred_up'])}</p>{_prob_line(p)}"
-            f"<p class='sub'>{p['made_at']} 產生{_rerun(p)}・方法：{html.escape(p['method_name'])}</p>{res}"
-            "<div class='scroll'><table><tr><th>依據</th><th>漲跌</th></tr>"
-            f"<tr><td>台指期夜盤（對前一日日盤收盤）</td><td class='{_sign_cls(x.get('night_ret'))}'>{_pct(x.get('night_ret'), 2, True)}</td></tr>"
-            f"<tr><td>美股 S&amp;P 500</td><td class='{_sign_cls(x.get('spx'))}'>{_pct(x.get('spx'), 2, True)}</td></tr>"
-            f"<tr><td>費城半導體</td><td class='{_sign_cls(x.get('sox'))}'>{_pct(x.get('sox'), 2, True)}</td></tr>"
-            f"<tr><td>台積電 ADR</td><td class='{_sign_cls(x.get('tsm'))}'>{_pct(x.get('tsm'), 2, True)}</td></tr>"
-            "</table></div>"
-            "<details><summary>各方法回測命中率</summary>"
+    chip = lambda name, v: f"<span class='chip'>{name} <span class='{_sign_cls(v)}'>{_pct(v, 2, True)}</span></span>"
+    return (f"<p class='big'>{_arrow(p['pred_up'])}</p>"
+            f"<p class='sub'>{_conf(p)}・結果：{_hit(p)}</p>"
+            f"<div class='kv'>{chip('夜盤', x.get('night_ret'))}{chip('S&amp;P', x.get('spx'))}"
+            f"{chip('費半', x.get('sox'))}{chip('台積電 ADR', x.get('tsm'))}</div>"
+            "<details><summary>依據與回測</summary>"
+            f"<p class='sub'>{p['made_at']} 產生{_rerun(p)}・方法：{html.escape(p['method_name'])}</p>"
+            f"{_prob_detail(p)}"
             f"{_stats_table(p.get('stats') or (meta.get('preopen') or {}).get('stats'), p.get('method'))}</details>")
 
 
 def _intraday_html(p: dict) -> str:
     if not p:
-        return "<p class='note'>今天的盤中收盤預測尚未產生（每個交易日約 09:40）。</p>"
+        return "<p class='note'>尚未產生（每個交易日約 09:40）。</p>"
     if p.get("status") == "no_model":
         return "<p class='note'>預測模型的歷史資料還在建立中，今天沒有盤中預測。</p>"
     if p.get("status") != "ok":
         return "<p class='note'>今天沒有盤中預測（可能休市）。</p>"
-    res = ""
-    if p.get("hit") is not None:
-        res = (f"<p class='sub'>實際收盤 {_n(p['close_actual'])}，方向{'<b class=ok>命中</b>' if p['hit'] else '未命中'}，"
-               f"{'在' if p['in_range'] else '不在'}預測區間內</p>")
     bt = p.get("close_backtest") or {}
-    return (f"<p class='big'>{_arrow(p['pred_up'])}</p>{_prob_line(p)}"
-            f"<p class='sub'>{p['made_at']} 產生{_rerun(p)}（報價時間 {html.escape(str(p.get('quote_time', '')))}），"
-            f"當時加權指數 {_n(p['index'])}（{_pct(p['index'] / p['prev'] - 1, 2, True)}）・方法：{html.escape(p['method_name'])}</p>"
-            f"<p class='sub'>收盤預估 <b>{_n(p['close_mid'], 0)}</b>，80% 區間 {_n(p['close_lo'], 0)} ～ {_n(p['close_hi'], 0)}</p>{res}"
-            "<details><summary>各方法回測命中率</summary>"
+    rng = ""
+    if p.get("in_range") is not None:
+        rng = "，收盤在區間內" if p["in_range"] else "，<span class='warn'>收盤超出區間</span>"
+    return (f"<p class='big'>{_arrow(p['pred_up'])}</p>"
+            f"<p class='sub'>{_conf(p)}・結果：{_hit(p)}{rng}</p>"
+            f"<p class='sub'>09:40 指數 {_n(p['index'], 0)}（{_pct(p['index'] / p['prev'] - 1, 2, True)}）・"
+            f"收盤預估 <b>{_n(p['close_mid'], 0)}</b>（80% 區間 {_n(p['close_lo'], 0)}～{_n(p['close_hi'], 0)}）</p>"
+            "<details><summary>依據與回測</summary>"
+            f"<p class='sub'>{p['made_at']} 產生{_rerun(p)}（報價 {html.escape(str(p.get('quote_time', '')))}）・"
+            f"方法：{html.escape(p['method_name'])}</p>{_prob_detail(p)}"
             f"{_stats_table(p.get('stats'), p.get('method'))}"
-            f"<p class='note'>收盤點位區間回測：實際收盤落在 80% 區間內的比例 {_pct(bt.get('coverage_80'), 0)}，"
+            f"<p class='note'>收盤區間回測：實際收盤落在 80% 區間內 {_pct(bt.get('coverage_80'), 0)}，"
             f"平均誤差 {_pct(bt.get('mae'), 2)}。</p></details>")
 
 
@@ -138,35 +168,32 @@ def _rows(lst, val="chg", amt=False):
 
 def _close_html(c: dict) -> str:
     if not c:
-        return "<p class='note'>今天的收盤整理尚未產生（每個交易日約 13:45）。</p>"
+        return "<p class='note'>尚未產生（每個交易日約 13:45）。</p>"
     if c.get("status") != "ok":
         return "<p class='note'>今天休市。</p>"
     b = c.get("breadth") or {}
     out = (f"<p class='big'><span class='{_sign_cls(c['chg'])}'>{_n(c['index'])}　{_pct(c['chg'], 2, True)}</span></p>"
-           f"<p class='sub'>{c.get('made_at', '')} 整理{_rerun(c)}・最高 {_n(c.get('high'))}・最低 {_n(c.get('low'))}"
-           + (f"・成交金額 {c['value'] / 1e8:,.0f} 億" if c.get("value") else "") + "</p>")
+           f"<p class='sub'>{c.get('made_at', '')} 整理{_rerun(c)}"
+           + (f"・成交 {c['value'] / 1e8:,.0f} 億" if c.get("value") else "") + "</p>")
     if b:
         out += (f"<p class='sub'>上漲 <span class='up'>{b['up']}</span>（漲停 {b['limit_up']}）・"
                 f"下跌 <span class='down'>{b['down']}</span>（跌停 {b['limit_down']}）・持平 {b['flat']}</p>")
     sec = c.get("sectors") or []
     if sec:
-        out += ("<h3>類股</h3><div class='scroll'><table><tr><th>最強</th><th></th></tr>"
-                + "".join(f"<tr><td>{html.escape(s['name'])}</td><td class='{_sign_cls(s['pct'])}'>{_pct(s['pct'], 2, True)}</td></tr>" for s in sec[:5])
-                + "<tr><th>最弱</th><th></th></tr>"
-                + "".join(f"<tr><td>{html.escape(s['name'])}</td><td class='{_sign_cls(s['pct'])}'>{_pct(s['pct'], 2, True)}</td></tr>" for s in sec[-5:][::-1])
-                + "</table></div>")
+        sc = lambda s: f"<span class='chip'>{html.escape(s['name'])} <span class='{_sign_cls(s['pct'])}'>{_pct(s['pct'], 1, True)}</span></span>"
+        out += (f"<div class='kv'>最強 {''.join(sc(s) for s in sec[:3])}</div>"
+                f"<div class='kv'>最弱 {''.join(sc(s) for s in sec[-3:][::-1])}</div>")
+    more = ""
     if c.get("top_gainers"):
-        out += ("<h3>漲幅前五（成交金額 1 億以上）</h3><div class='scroll'><table>" + _rows(c["top_gainers"]) + "</table></div>"
-                "<h3>跌幅前五</h3><div class='scroll'><table>" + _rows(c["top_losers"]) + "</table></div>"
-                "<h3>成交金額前五</h3><div class='scroll'><table>" + _rows(c["top_value"]) + "</table></div>")
-    h = c.get("holdings") or []
-    if h:
-        trs = "".join(f"<tr><td>{x['strategy']}</td><td>{html.escape(x['code'])}</td>"
-                      f"<td class='{_sign_cls(x.get('day'))}'>{_pct(x.get('day'), 1, True)}</td>"
-                      f"<td class='{_sign_cls(x.get('since'))}'>{_pct(x.get('since'), 1, True)}</td></tr>" for x in h)
-        out += ("<h3>本月持股（實盤追蹤名單）</h3><div class='scroll'><table><tr><th>策略</th><th>股票</th><th>今日</th>"
-                f"<th>進場以來</th></tr>{trs}</table></div>"
-                "<p class='note'>月策略的持股依規則抱到換股日，不因每日漲跌調整。</p>")
+        more += ("<h3>漲幅前五（成交 1 億以上）</h3><div class='scroll'><table>" + _rows(c["top_gainers"]) + "</table></div>"
+                 "<h3>跌幅前五</h3><div class='scroll'><table>" + _rows(c["top_losers"]) + "</table></div>"
+                 "<h3>成交金額前五</h3><div class='scroll'><table>" + _rows(c["top_value"]) + "</table></div>")
+    if sec:
+        more += ("<h3>全部類股</h3><div class='scroll'><table>"
+                 + "".join(f"<tr><td>{html.escape(s['name'])}</td><td class='{_sign_cls(s['pct'])}'>{_pct(s['pct'], 2, True)}</td></tr>" for s in sec)
+                 + "</table></div>")
+    if more:
+        out += f"<details><summary>漲跌幅、成交金額前五與全部類股</summary>{more}</details>"
     return out
 
 
@@ -174,21 +201,21 @@ def _flows_html(f: dict) -> str:
     if not f:
         return "<p class='note'>三大法人資料約 15:00 後公布，每個交易日約 17:20 整理。</p>"
     a = f["amount"]
-    out = ("<div class='scroll'><table><tr><th>法人</th><th>買賣超</th></tr>"
-           + "".join(f"<tr><td>{n}</td><td class='{_sign_cls(a.get(k))}'>{(a.get(k) or 0) / 1e8:+,.1f} 億</td></tr>"
-                     for k, n in (("foreign", "外資"), ("trust", "投信"), ("dealer", "自營商"), ("total", "合計"))
-                     if a.get(k) is not None)
-           + "</table></div>")
+    chips = "".join(f"<span class='chip'>{n} <span class='{_sign_cls(a.get(k))}'>{(a.get(k) or 0) / 1e8:+,.1f} 億</span></span>"
+                    for k, n in (("foreign", "外資"), ("trust", "投信"), ("dealer", "自營"), ("total", "合計"))
+                    if a.get(k) is not None)
+    more = ""
     for key, n in (("foreign", "外資"), ("trust", "投信")):
         if f.get(key + "_buy"):
-            out += (f"<h3>{n}買超前五</h3><div class='scroll'><table>{_rows(f[key + '_buy'], key + '_amt', True)}</table></div>"
-                    f"<h3>{n}賣超前五</h3><div class='scroll'><table>{_rows(f[key + '_sell'], key + '_amt', True)}</table></div>")
-    return out + "<p class='note'>個股金額＝買賣超股數 × 收盤價，為估計值。</p>"
+            more += (f"<h3>{n}買超前五</h3><div class='scroll'><table>{_rows(f[key + '_buy'], key + '_amt', True)}</table></div>"
+                     f"<h3>{n}賣超前五</h3><div class='scroll'><table>{_rows(f[key + '_sell'], key + '_amt', True)}</table></div>")
+    if more:
+        more = (f"<details><summary>外資、投信買賣超前五</summary>{more}"
+                "<p class='note'>個股金額＝買賣超股數 × 收盤價，為估計值。</p></details>")
+    return f"<div class='kv'>{chips}</div>{more}"
 
 
-NAMES_RULE = {"0050": "元大台灣50", "2330": "台積電", "2317": "鴻海", "2454": "聯發科", "1717": "長興"}
-
-
+# ---------------------------------------------------------------- 超跌反彈規則
 def _macd_state(t: dict) -> str:
     m = t["macd"]
     if m["sold"]:
@@ -197,8 +224,9 @@ def _macd_state(t: dict) -> str:
     h = m["hist"]
     if not m["armed"]:
         return f"等柱狀體轉正（目前 {h[-1]:+.2f}）"
-    trend = "、".join(f"{x:+.2f}" for x in h)
-    return f"已轉正，連續 2 天縮小就賣（近 3 天 {trend}）"
+    if len(h) >= 2 and 0 < h[-1] < h[-2]:
+        return "<span class='warn'>已縮小 1 天，再縮 1 天就賣</span>"
+    return f"已轉正（{h[-1]:+.2f}），連續 2 天縮小就賣"
 
 
 def _ma_state(t: dict) -> str:
@@ -207,52 +235,97 @@ def _ma_state(t: dict) -> str:
         e = t.get("ma20_exit") or {}
         return f"已賣（{e.get('date', '')[5:]}，{_pct(e.get('ret'), 1, True)}）"
     if not a["armed"]:
-        return f"等站上 20 日線（{a['ma']:,.2f}，還差 {_pct(-a['gap'], 1)}）"
-    return f"已站上，收盤跌破 {a['ma']:,.2f} 就賣（目前高 {_pct(a['gap'], 1)}）"
+        return f"等站上 {a['ma']:,.2f}（還差 {_pct(-a['gap'], 1)}）"
+    s = f"已站上，跌破 {a['ma']:,.2f} 就賣（高 {_pct(a['gap'], 1)}）"
+    return f"<span class='warn'>{s}</span>" if a["gap"] < 0.01 else s
+
+
+def _watch(t: dict) -> list[str]:
+    """要留意的出場條件：差一點就觸發的。"""
+    out, a, m = [], t["ma20"], t["macd"]
+    name = f"{t['asset']} {NAMES_RULE.get(t['asset'], '')}"
+    if not a["sold"] and a["armed"] and a["gap"] < 0.01:
+        out.append(f"{name} 只比 20 日線高 {_pct(a['gap'], 1)}")
+    h = m["hist"]
+    if not m["sold"] and m["armed"] and len(h) >= 2 and 0 < h[-1] < h[-2]:
+        out.append(f"{name} MACD 柱狀體再縮 1 天就賣一半")
+    return out
 
 
 def _rule_html(day: dict) -> str:
     r = day.get("rule") or day.get("midday") or {}
     if not r:
-        return "<p class='note'>今天的規則檢查尚未產生（每個交易日約 12:40，收盤後再確認）。</p>"
+        return "<p class='note'>尚未產生（每個交易日約 12:40，收盤後再確認）。</p>"
     if r.get("status") == "closed":
         return "<p class='note'>今天休市。</p>"
-    when = "收盤確認" if r.get("final") else f"{r.get('made_at')} 盤中暫定（以當下價格當作收盤判斷，收盤後會再確認）"
+    when = "收盤確認" if r.get("final") else f"{r.get('made_at')} 盤中暫定，收盤後會再確認"
     if r["new"]:
         head = "<p class='big up'>⚠️ 出現買進訊號</p>"
     elif r["cond"]:
-        head = "<p class='big'>條件仍成立（訊號延續中，不重複進場）</p>"
+        head = "<p class='big'>條件仍成立（持有中不重複進場）</p>"
     else:
         head = "<p class='big'>沒有買進訊號</p>"
-    out = (head + f"<p class='sub'>{when}</p>"
-           f"<p class='sub'>加權指數 {_n(r['index'], 0)}・RSI {r['rsi']:.1f}（低於 30 才符合）・"
-           f"布林下軌 {_n(r['lower'], 0)}（{'已碰到' if r['index'] <= r['lower'] else '尚未碰到'}）</p>")
+    out = (head + f"<p class='sub'>{when}・RSI {r['rsi']:.1f}（&lt; 30）・指數 {_n(r['index'], 0)}"
+           f"／下軌 {_n(r['lower'], 0)}{'（已碰到）' if r['index'] <= r['lower'] else ''}</p>")
     op = r.get("open") or {}
     if op:
-        trs = "".join(
-            f"<tr><td>{a} {NAMES_RULE.get(a, '')}</td><td>{t['entry_date'][5:]}</td><td>{_n(t['entry_price'])}</td>"
-            f"<td class='{_sign_cls(t['now_ret'])}'>{_pct(t['now_ret'], 1, True)}</td>"
-            f"<td style='text-align:left;white-space:normal'>{_macd_state(t)}</td>"
-            f"<td style='text-align:left;white-space:normal'>{_ma_state(t)}</td></tr>" for a, t in op.items())
-        out += ("<h3>規則推算的持有部位（各分兩半出場）</h3><div class='scroll'><table><tr><th>標的</th><th>進場</th>"
-                "<th>進場價</th><th>報酬</th><th>一半：MACD</th><th>另一半：20 日線</th></tr>" + trs + "</table></div>")
+        out += "<h3>規則推算的持有部位（各分兩半出場）</h3>"
+        for a, t in op.items():
+            out += (f"<div class='asset'><div class='h'><span>{a} {NAMES_RULE.get(a, '')}</span>"
+                    f"<span class='{_sign_cls(t['now_ret'])}'>{_pct(t['now_ret'], 1, True)}</span></div>"
+                    f"<div class='l'>{t['entry_date'][5:]} 進場 {_n(t['entry_price'])}</div>"
+                    f"<div class='l'>MACD 一半：{_macd_state(t)}</div>"
+                    f"<div class='l'>20 日線一半：{_ma_state(t)}</div></div>")
     else:
         out += "<p class='sub'>目前沒有持有部位。</p>"
     rec = r.get("recent") or []
-    if rec:
-        trs = "".join(f"<tr><td>{t['entry_date']}{' ★' if t.get('live') else ''}</td><td>{t['asset']}</td>"
-                      f"<td class='{_sign_cls(t['ret'])}'>{_pct(t['ret'], 1, True)}</td><td>{t['days']}</td></tr>"
-                      for t in reversed(rec))
-        out += ("<details><summary>最近結束的交易</summary><div class='scroll'><table><tr><th>進場日</th><th>標的</th>"
-                f"<th>報酬（兩半平均）</th><th>天數</th></tr>{trs}</table></div></details>")
     st = r.get("stats") or {}
     bt, lv = st.get("回測") or {}, st.get("上線後") or {}
-    out += (f"<p class='note'>回測（2016 起，0050 與觀察清單合計）{bt.get('n', 0)} 筆，勝率 {_pct(bt.get('win'), 0)}，"
-            f"每筆平均 {_pct(bt.get('avg'), 2, True)}（已扣成本）。上線後 {lv.get('n', 0)} 筆"
-            + (f"，勝率 {_pct(lv.get('win'), 0)}，每筆 {_pct(lv.get('avg'), 2, True)}" if lv.get("n") else "") + "。★＝上線後。</p>"
-            "<p class='note'>這是依規則從歷史資料推算的部位，不是你實際的持股；訊號出現後大盤仍可能再跌 15% 以上"
-            "（2020-03、2025-03 都發生過），大量買進前請確認能承受。僅供研究，不構成投資建議。</p>")
+    trs = "".join(f"<tr><td>{t['entry_date']}{' ★' if t.get('live') else ''}</td><td>{t['asset']}</td>"
+                  f"<td class='{_sign_cls(t['ret'])}'>{_pct(t['ret'], 1, True)}</td><td>{t['days']}</td></tr>"
+                  for t in reversed(rec))
+    out += ("<details><summary>最近交易與規則說明</summary>"
+            + (f"<div class='scroll'><table><tr><th>進場日</th><th>標的</th><th>報酬</th><th>天數</th></tr>{trs}</table></div>" if trs else "")
+            + f"<p class='note'>回測（2016 起）{bt.get('n', 0)} 筆，勝率 {_pct(bt.get('win'), 0)}，每筆 {_pct(bt.get('avg'), 2, True)}（已扣成本）；"
+            f"上線後 {lv.get('n', 0)} 筆" + (f"，勝率 {_pct(lv.get('win'), 0)}，每筆 {_pct(lv.get('avg'), 2, True)}" if lv.get("n") else "") + "。★＝上線後。</p>"
+            "<p class='note'>進場：加權指數 RSI &lt; 30 且碰到布林下軌。出場分兩半：MACD 柱狀體轉正後連續 2 天縮小；"
+            "站上 20 日線後再跌破。部位是依規則推算，不是你實際的持股；訊號後大盤仍可能再跌 15% 以上。</p></details>")
     return out
+
+
+# ---------------------------------------------------------------- 今日重點
+def _summary_html(day: dict) -> str:
+    p, i, c = day.get("preopen") or {}, day.get("intraday") or {}, day.get("close") or {}
+    r = day.get("rule") or day.get("midday") or {}
+    f = day.get("flows") or {}
+    li = []
+    if c.get("status") == "ok":
+        li.append(f"<b class='k'>收盤</b><span class='{_sign_cls(c['chg'])}'>{_n(c['index'], 0)}　{_pct(c['chg'], 2, True)}</span>")
+    elif c.get("status") == "closed":
+        li.append("<b class='k'>收盤</b>今天休市")
+    if p.get("status") == "ok":
+        li.append(f"<b class='k'>08:20</b>{_arrow(p['pred_up'])}・{_conf(p)}・{_hit(p)}")
+    if i.get("status") == "ok":
+        li.append(f"<b class='k'>09:40</b>{_arrow(i['pred_up'])}・預估 {_n(i['close_mid'], 0)}・{_hit(i)}")
+    if r and r.get("status") != "closed":
+        sig = "<span class='warn'>⚠️ 出現買進訊號</span>" if r.get("new") else "無買進訊號"
+        today = day.get("date", "")
+        sold = [f"{t['asset']} {'MACD' if (t.get('macd_exit') or {}).get('date') == today else '20 日線'}一半"
+                for t in (r.get("open") or {}).values()
+                if today in ((t.get("macd_exit") or {}).get("date", ""), (t.get("ma20_exit") or {}).get("date", ""))]
+        sold += [f"{t['asset']} 全部出場" for t in (r.get("recent") or [])
+                 if today in ((t.get("macd_exit") or {}).get("date", ""), (t.get("ma20_exit") or {}).get("date", ""))]
+        li.append(f"<b class='k'>規則</b>{sig}" + (f"・<span class='warn'>今天賣出：{'、'.join(sold)}</span>" if sold else "・無賣出"))
+        watch = [w for t in (r.get("open") or {}).values() for w in _watch(t)]
+        if watch:
+            li.append(f"<b class='k'>留意</b>{'；'.join(watch)}")
+    if f.get("amount"):
+        a = f["amount"]
+        li.append(f"<b class='k'>法人</b>外資 <span class='{_sign_cls(a.get('foreign'))}'>{(a.get('foreign') or 0) / 1e8:+,.0f} 億</span>・"
+                  f"投信 <span class='{_sign_cls(a.get('trust'))}'>{(a.get('trust') or 0) / 1e8:+,.0f} 億</span>")
+    if not li:
+        return "<p class='note'>今天的資料尚未產生。</p>"
+    return "<ul class='pt'>" + "".join(f"<li>{x}</li>" for x in li) + "</ul>"
 
 
 def _history_html(days: list[dict]) -> str:
@@ -266,7 +339,7 @@ def _history_html(days: list[dict]) -> str:
                     f"<td>{_arrow(p.get('pred_up')) if p.get('status') == 'ok' else '—'} {hit(p)}</td>"
                     f"<td>{_arrow(i.get('pred_up')) if i.get('status') == 'ok' else '—'} {hit(i)}</td>"
                     f"<td class='{_sign_cls(c.get('chg'))}'>{_pct(c.get('chg'), 2, True) if c.get('status') == 'ok' else '—'}</td></tr>")
-    return ("<div class='scroll'><table><tr><th>日期</th><th>開盤前</th><th>09:40</th><th>實際</th></tr>"
+    return ("<div class='scroll'><table><tr><th>日期</th><th>08:20</th><th>09:40</th><th>實際</th></tr>"
             + "".join(rows) + "</table></div>")
 
 
@@ -275,24 +348,24 @@ def render() -> str:
     meta = _meta()
     today = days[-1] if days else {}
     lp, li = live_record(days, "preopen"), live_record(days, "intraday")
-    rec_html = (f"<p class='sub'>開盤前預測：上線後 {lp['n']} 天命中 {_pct(lp['acc'], 0)}，近 20 天 {_pct(lp['acc20'], 0)}<br>"
-                f"09:40 預測：上線後 {li['n']} 天命中 {_pct(li['acc'], 0)}，近 20 天 {_pct(li['acc20'], 0)}</p>")
+    rec_html = (f"<p class='sub'>08:20：上線 {lp['n']} 天命中 {_pct(lp['acc'], 0)}（回測約 72%）<br>"
+                f"09:40：上線 {li['n']} 天命中 {_pct(li['acc'], 0)}（回測約 81%）</p>")
     d = today.get("date", "")
     wd = f"（{WD[date.fromisoformat(d).weekday()]}）" if d else ""
     return f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>今日盤勢</title><style>{CSS}.big{{font-size:22px;font-weight:700;margin:4px 0}}h3{{font-size:14px;margin:12px 0 4px;color:var(--text-secondary)}}</style></head>
+<title>今日盤勢</title><style>{CSS}{EXTRA_CSS}</style></head>
 <body><div class="viz-root"><main>
 <h1>今日盤勢 {d}{wd}</h1>
-<div class="sub"><a href="index.html">← 回測報告</a>・<span class="up">紅＝漲</span> <span class="down">綠＝跌</span></div>
+<div class="sub"><a href="index.html">回測報告 →</a>・<span class="up">紅＝漲</span> <span class="down">綠＝跌</span></div>
+<section class="card"><h2>今日重點</h2>{_summary_html(today)}</section>
 <section class="card"><h2>開盤前預測（08:20）</h2>{_preopen_html(today.get('preopen') or {}, meta)}</section>
 <section class="card"><h2>盤中收盤預測（09:40）</h2>{_intraday_html(today.get('intraday') or {})}</section>
 <section class="card"><h2>超跌反彈規則（12:40）</h2>{_rule_html(today)}</section>
 <section class="card"><h2>收盤整理（13:45）</h2>{_close_html(today.get('close') or {})}</section>
 <section class="card"><h2>三大法人（17:20）</h2>{_flows_html(today.get('flows') or {})}</section>
-<section class="card"><h2>預測紀錄</h2>{rec_html}{_history_html(days)}</section>
-<p class="note">預測只看大盤（加權指數）收盤相對前一日漲或跌，僅供研究，不構成投資建議。
-每天漲跌很難預測，請以頁面上的實際命中率判斷參考價值。</p>
+<details class="card"><summary><h2 style="display:inline">預測紀錄</h2></summary>{rec_html}{_history_html(days)}</details>
+<p class="note">預測只看大盤（加權指數）收盤相對前一日漲或跌，僅供研究，不構成投資建議。</p>
 </main></div></body></html>"""
 
 
