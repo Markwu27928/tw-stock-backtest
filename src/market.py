@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from . import config, live_log, mkt_models as M, mkt_sources as S, rule_rebound as RR, sources, store
+from . import config, live_log, mkt_models as M, mkt_sources as S, notify, rule_rebound as RR, sources, store
 from .sources import FetchError
 
 TPE = ZoneInfo("Asia/Taipei")
@@ -543,6 +543,37 @@ def task_flows(force=False) -> None:
     print(json.dumps(_clean(out), ensure_ascii=False)[:1500])
 
 
+def previous_day(today: str) -> dict | None:
+    prev = sorted(f.stem for f in (mdir() / "days").glob("*.json") if f.stem < today)
+    return load_day(prev[-1]) if prev else None
+
+
+def mail_task(task: str) -> None:
+    """任務完成後寄通知；每種通知每天只寄一次（重跑、備援排程都不會重複寄）。"""
+    today = now().date().isoformat()
+    rec = load_day(today)
+    sent = rec.get("mailed") or {}
+    if task in sent:
+        print(f"今天的 {task} 通知已寄過，略過")
+        return
+    build = {"preopen": lambda: notify.preopen(rec), "intraday": lambda: notify.intraday(rec),
+             "midday": lambda: notify.midday(rec, previous_day(today)), "close": lambda: notify.close(rec)}[task]
+    msg = build()
+    if not msg:
+        print(f"{task}：沒有需要通知的內容")
+        return
+    if notify.send(*msg):
+        rec["mailed"] = dict(sent, **{task: now().strftime("%H:%M")})
+        save_day(rec)
+
+
+def task_mailtest() -> None:
+    today = now().date().isoformat()
+    if not notify.send(*notify.test_message(load_day(today))):
+        print("::error title=Email::測試信沒有寄出，請檢查 MAIL_USER、MAIL_PASS、MAIL_TO 三個 Secret")
+        raise SystemExit(1)
+
+
 def task_probe() -> None:
     """每個資料來源打一次，印出狀態與回應開頭，用來確認網址與格式。"""
     import requests
@@ -609,7 +640,7 @@ def task_backfill(minutes: float) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("task", choices=["preopen", "intraday", "midday", "close", "flows", "backfill", "render", "probe"])
+    ap.add_argument("task", choices=["preopen", "intraday", "midday", "close", "flows", "backfill", "render", "probe", "mailtest"])
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--minutes", type=float, default=300)
     a = ap.parse_args()
@@ -619,11 +650,15 @@ def main() -> int:
             task_backfill(a.minutes)
         elif a.task == "probe":
             task_probe()
+        elif a.task == "mailtest":
+            task_mailtest()
         elif a.task != "render":
             {"preopen": task_preopen, "intraday": task_intraday, "midday": task_midday, "close": task_close,
              "flows": task_flows}[a.task](force=a.force)
+            if a.task in ("preopen", "intraday", "midday", "close"):
+                mail_task(a.task)
     finally:
-        if a.task not in ("backfill", "probe"):
+        if a.task not in ("backfill", "probe", "mailtest"):
             today_page.write()
     return 0
 

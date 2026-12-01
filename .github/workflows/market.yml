@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "preopen（開盤前）/ intraday（09:40）/ midday（12:40 規則）/ close（收盤）/ flows（法人）/ backfill（回補歷史）/ render"
+        description: "preopen（開盤前）/ intraday（09:40）/ midday（12:40 規則）/ close（收盤）/ flows（法人）/ backfill（回補歷史）/ render / mailtest（測試寄信）"
         required: true
         default: "render"
       force:
@@ -60,6 +60,9 @@ jobs:
       - name: 執行
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
         run: |
           F=""; [ "${{ github.event.inputs.force }}" = "true" ] && F="--force"
           python -m src.market ${{ steps.t.outputs.task }} $F --minutes 320
