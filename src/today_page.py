@@ -28,6 +28,9 @@ h3{font-size:14px;margin:12px 0 4px;color:var(--text-secondary)}
 .pt{list-style:none;padding:0;margin:0}
 .pt li{padding:7px 0;border-bottom:1px solid var(--grid);font-size:14.5px}
 .pt li:last-child{border-bottom:0}
+.st{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:700;border:2px solid currentColor;margin-right:6px}
+.st-bull{color:var(--up)}.st-bear{color:var(--down)}.st-neu{color:var(--text-muted)}
+.mv p{margin:6px 0;overflow-wrap:anywhere}.mv b.k{color:var(--text-secondary);font-weight:600}
 .pt b.k{display:inline-block;min-width:4.6em;color:var(--text-secondary);font-weight:500}
 .asset{padding:9px 0;border-top:1px solid var(--grid)}
 .asset .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
@@ -215,6 +218,57 @@ def _flows_html(f: dict) -> str:
     return f"<div class='kv'>{chips}</div>{more}"
 
 
+# ---------------------------------------------------------------- 技術面看法
+STANCE_CLS = {"偏多": "st-bull", "偏空": "st-bear", "中性": "st-neu"}
+
+
+def _view_body(v: dict, full: bool = True) -> str:
+    chip = f"<span class='st {STANCE_CLS.get(v['stance'], 'st-neu')}'>{html.escape(v['stance'])}</span>"
+    items = "、".join(f"{html.escape(a)} {b:+d}" for a, b in v.get("score_items") or []) or "無加減分項目"
+    head = f"<p>{chip}<b>{html.escape(v['headline'])}</b></p>"
+    paras = v.get("paras") or {}
+    order = ["技術面", "量能", "法人籌碼", "市場廣度", "基本面"]
+    detail = "".join(f"<p><b class='k'>{k}</b>　{html.escape(paras.get(k, ''))}</p>" for k in order if paras.get(k))
+    see = f"<p><b class='k'>看法</b>　{html.escape(paras.get('看法', ''))}</p>"
+    score = f"<p class='note'>綜合分數 {v['score']:+d}（{items}；≥ +3 偏多、≤ -3 偏空）</p>"
+    if not full:
+        return head + see + f"<details><summary>完整說明</summary>{detail}{score}</details>"
+    return head + see + f"<details><summary>完整說明與分數</summary>{detail}{score}</details>"
+
+
+def _maview_html(days: list[dict], today: dict) -> str:
+    from . import ma_view
+    views = [d for d in days if d.get("ma_view")]
+    if not views:
+        return "<p class='note'>尚未產生（每個交易日收盤後約 13:50 產生，17:20 法人金額公布後會再更新）。</p>"
+    last = views[-1]
+    v = last["ma_view"]
+    stale = last["date"] != today.get("date")
+    note = (f"<p class='note'>今天的看法收盤後才會產生，以下是 {last['date'][5:]} 的看法。</p>" if stale else
+            "<p class='note'>三大法人金額尚未公布，17:20 後會補上並更新。</p>" if v.get("flows_pending") else "")
+    chart = ""
+    try:
+        p = config.DATA_DIR / "market" / "intraday.csv"
+        if p.exists():
+            import pandas as pd
+            df = pd.read_csv(p, dtype={"date": str})
+            idx = pd.Series(df["close"].values, index=df["date"].values, dtype=float)
+            if v["date"] not in idx.index:
+                idx.loc[v["date"]] = v["close"]
+            chart = ma_view.chart_svg(idx.sort_index(), v["date"])
+    except Exception:  # noqa: BLE001  圖畫不出來不影響文字
+        chart = ""
+    past = [d for d in views[:-1][-29:] if d.get("ma_view")]
+    older = ""
+    if past:
+        older = ("<details><summary>過去 4 週的看法（" + str(len(past)) + " 則）</summary>"
+                 + "".join(f"<details><summary>{d['date'][5:]}　<span class='st {STANCE_CLS.get(d['ma_view']['stance'], 'st-neu')}'>"
+                           f"{html.escape(d['ma_view']['stance'])}</span> {_pct(d['ma_view']['pct'], 2, True)}</summary>"
+                           f"{_view_body(d['ma_view'], False)}</details>" for d in reversed(past)) + "</details>")
+    return (f"<div class='mv'>{note}{_view_body(v)}{chart}{older}"
+            f"<p class='note'>{html.escape(ma_view.DISCLAIMER)}</p></div>")
+
+
 # ---------------------------------------------------------------- 超跌反彈規則
 def _macd_state(t: dict) -> str:
     m = t["macd"]
@@ -363,6 +417,7 @@ def render() -> str:
 <section class="card"><h2>盤中收盤預測（09:40）</h2>{_intraday_html(today.get('intraday') or {})}</section>
 <section class="card"><h2>超跌反彈規則（12:40）</h2>{_rule_html(today)}</section>
 <section class="card"><h2>收盤整理（13:45）</h2>{_close_html(today.get('close') or {})}</section>
+<section class="card"><h2>技術面看法（收盤後）</h2>{_maview_html(days, today)}</section>
 <section class="card"><h2>三大法人（17:20）</h2>{_flows_html(today.get('flows') or {})}</section>
 <details class="card"><summary><h2 style="display:inline">預測紀錄</h2></summary>{rec_html}{_history_html(days)}</details>
 <p class="note">預測只看大盤（加權指數）收盤相對前一日漲或跌，僅供研究，不構成投資建議。</p>

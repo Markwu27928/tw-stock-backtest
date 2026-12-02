@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "preopen（開盤前）/ intraday（09:40）/ midday（12:40 規則）/ close（收盤）/ flows（法人）/ backfill（回補歷史）/ render / mailtest（測試寄信）"
+        description: "preopen（開盤前）/ intraday（09:40）/ midday（12:40 規則）/ close（收盤）/ flows（法人）/ backfill（回補歷史）/ render / mailtest（測試寄信）/ maview（回補技術面看法）"
         required: true
         default: "render"
       force:

@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from . import config, live_log, mkt_models as M, mkt_sources as S, notify, rule_rebound as RR, sources, store
+from . import config, live_log, ma_view, mkt_models as M, mkt_sources as S, notify, rule_rebound as RR, sources, store
 from .sources import FetchError
 
 TPE = ZoneInfo("Asia/Taipei")
@@ -444,6 +444,13 @@ def task_close(force=False, wait_min: float = 25) -> None:
                 pr["close_actual"] = q["price"]
                 pr["in_range"] = bool(pr["close_lo"] <= q["price"] <= pr["close_hi"])
     put(rec, "close", c)
+    # 技術面看法：此時法人金額還沒公布，17:20 的法人整理會用完整資料覆寫
+    try:
+        v = ma_view.view_for(today.isoformat(), {"index": q["price"], "close_map": close_map or None, "value": c.get("value")})
+        if v:
+            rec["ma_view"] = v
+    except Exception as e:  # noqa: BLE001  看法失敗不能影響收盤整理
+        warn(f"技術面看法產生失敗：{type(e).__name__}: {e}")
     try:
         q2 = S.fetch_mis(RR.ASSETS)
         live = {"t00": q["price"], **{a: close_map.get(a) or (q2.get(a) or {}).get("price") for a in RR.ASSETS}}
@@ -539,6 +546,12 @@ def task_flows(force=False) -> None:
             out[key + "_buy"] = t86.nlargest(5, key + "_amt")[["code", "name", key + "_amt"]].to_dict("records")
             out[key + "_sell"] = t86.nsmallest(5, key + "_amt")[["code", "name", key + "_amt"]].to_dict("records")
     rec["flows"] = out
+    try:
+        v = ma_view.view_for(today.isoformat(), {"flows": out["amount"]})
+        if v:
+            rec["ma_view"] = v
+    except Exception as e:  # noqa: BLE001
+        warn(f"技術面看法更新失敗：{type(e).__name__}: {e}")
     save_day(rec)
     print(json.dumps(_clean(out), ensure_ascii=False)[:1500])
 
@@ -572,6 +585,24 @@ def task_mailtest() -> None:
     if not notify.send(*notify.test_message(load_day(today))):
         print("::error title=Email::測試信沒有寄出，請檢查 MAIL_USER、MAIL_PASS、MAIL_TO 三個 Secret")
         raise SystemExit(1)
+
+
+def task_maview(days: int = 30) -> None:
+    """回補最近 N 個交易日的技術面看法；缺少的三大法人金額先用 BFI82U 補抓。"""
+    intr = _csv("intraday.csv")
+    dates = sorted(intr["date"])[-(days + 8):]
+    got = ma_view.fetch_missing_flows(dates, S.fetch_bfi82u)
+    print(f"補抓三大法人 {got} 天")
+    inp = ma_view.load_inputs(dates[-1])
+    n = 0
+    for d in dates[-days:]:
+        v = inp.view(d)
+        if v:
+            rec = load_day(d)
+            rec["ma_view"] = v
+            save_day(rec)
+            n += 1
+    print(f"已產生 {n} 則技術面看法（{dates[-days]} ～ {dates[-1]}）")
 
 
 def task_probe() -> None:
@@ -640,7 +671,7 @@ def task_backfill(minutes: float) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("task", choices=["preopen", "intraday", "midday", "close", "flows", "backfill", "render", "probe", "mailtest"])
+    ap.add_argument("task", choices=["preopen", "intraday", "midday", "close", "flows", "backfill", "render", "probe", "mailtest", "maview"])
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--minutes", type=float, default=300)
     a = ap.parse_args()
@@ -652,6 +683,8 @@ def main() -> int:
             task_probe()
         elif a.task == "mailtest":
             task_mailtest()
+        elif a.task == "maview":
+            task_maview()
         elif a.task != "render":
             {"preopen": task_preopen, "intraday": task_intraday, "midday": task_midday, "close": task_close,
              "flows": task_flows}[a.task](force=a.force)
