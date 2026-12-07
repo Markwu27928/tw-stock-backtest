@@ -12,6 +12,7 @@ import json
 from datetime import date
 
 from . import config
+from . import rule_rebound as RR
 from .mkt_models import NAMES
 from .report import CSS, _pct, _sign_cls
 
@@ -35,6 +36,9 @@ h3{font-size:14px;margin:12px 0 4px;color:var(--text-secondary)}
 .asset{padding:9px 0;border-top:1px solid var(--grid)}
 .asset .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
 .asset .l{font-size:13px;color:var(--text-secondary);margin-top:2px}
+.lot{margin:6px 0 0 10px;padding-left:8px;border-left:3px solid var(--grid)}
+.lot .h{font-weight:500;font-size:14px}
+.asset .l.warn{color:var(--series-2);font-weight:600}
 details>summary{margin-top:8px}
 """
 
@@ -270,40 +274,62 @@ def _maview_html(days: list[dict], today: dict) -> str:
 
 
 # ---------------------------------------------------------------- 超跌反彈規則
-def _macd_state(t: dict) -> str:
-    m = t["macd"]
-    if m["sold"]:
-        e = t.get("macd_exit") or {}
-        return f"已賣（{e.get('date', '')[5:]}，{_pct(e.get('ret'), 1, True)}）"
-    h = m["hist"]
-    if not m["armed"]:
-        return f"等柱狀體轉正（目前 {h[-1]:+.2f}）"
-    if len(h) >= 2 and 0 < h[-1] < h[-2]:
-        return "<span class='warn'>已縮小 1 天，再縮 1 天就賣</span>"
-    return f"已轉正（{h[-1]:+.2f}），連續 2 天縮小就賣"
-
-
-def _ma_state(t: dict) -> str:
-    a = t["ma20"]
-    if a["sold"]:
-        e = t.get("ma20_exit") or {}
-        return f"已賣（{e.get('date', '')[5:]}，{_pct(e.get('ret'), 1, True)}）"
-    if not a["armed"]:
-        return f"等站上 {a['ma']:,.2f}（還差 {_pct(-a['gap'], 1)}）"
-    s = f"已站上，跌破 {a['ma']:,.2f} 就賣（高 {_pct(a['gap'], 1)}）"
-    return f"<span class='warn'>{s}</span>" if a["gap"] < 0.01 else s
-
-
-def _watch(t: dict) -> list[str]:
-    """要留意的出場條件：差一點就觸發的。"""
-    out, a, m = [], t["ma20"], t["macd"]
-    name = f"{t['asset']} {NAMES_RULE.get(t['asset'], '')}"
-    if not a["sold"] and a["armed"] and a["gap"] < 0.01:
-        out.append(f"{name} 只比 20 日線高 {_pct(a['gap'], 1)}")
-    h = m["hist"]
-    if not m["sold"] and m["armed"] and len(h) >= 2 and 0 < h[-1] < h[-2]:
-        out.append(f"{name} MACD 柱狀體再縮 1 天就賣一半")
+def rule_lots(r: dict) -> list[dict]:
+    """紀錄裡所有還沒完全出場的批次（舊版紀錄的格式不同，略過）。"""
+    out = []
+    for v in ((r or {}).get("open") or {}).values():
+        if isinstance(v, list):
+            out += [t for t in v if isinstance(t, dict) and "mkt" in t]
     return out
+
+
+def _sold(e: dict) -> str:
+    return f"已賣（{e.get('date', '')[5:]}，{_pct(e.get('ret'), 1, True)}）"
+
+
+def _macd_state(t: dict) -> str:
+    if t["macd"]["sold"]:
+        return _sold(t.get("macd_exit") or {})
+    h, k = t["macd"]["hist"], t["macd"].get("shrink", 0)
+    if t["now_ret"] < RR.TARGET:
+        return f"未達 3%（目前 {_pct(t['now_ret'], 1, True)}）"
+    s = f"已達 3%，等 MACD 連 2 天縮小（目前柱狀體 {h[-1]:+.2f}、縮小 {k} 天）"
+    return f"<span class='warn'>{s}</span>" if k >= 1 else s
+
+
+def _mkt_state(t: dict) -> str:
+    m = t["mkt"]
+    if m["sold"]:
+        return _sold(t.get("mkt_exit") or {})
+    if not m["reached"]:
+        return "未達 3%"
+    s = f"大盤在 20 日線上，續抱中，跌破 {_n(m['ma'], 0)} 就賣"
+    return f"<span class='warn'>{s}</span>" if m["index"] / m["ma"] - 1 < 0.01 else s
+
+
+def _watch(t: dict, long: bool = True) -> list[str]:
+    """要留意的出場條件：差一點就觸發的（舊版紀錄回傳空）；long＝是否包含持有超過 60 天的提醒。"""
+    if "mkt" not in t:
+        return []
+    out, m, k = [], t["mkt"], t["macd"]
+    name = f"{t['asset']} {NAMES_RULE.get(t['asset'], '')}（{t['entry_date'][5:]} 批）"
+    if not m["sold"] and m["reached"] and m["index"] / m["ma"] - 1 < 0.01:
+        out.append(f"{name} 大盤只比 20 日線高 {_pct(m['index'] / m['ma'] - 1, 1)}，跌破就賣大盤半")
+    if not k["sold"] and t["now_ret"] >= RR.TARGET and k.get("shrink", 0) >= 1:
+        out.append(f"{name} MACD 柱狀體再縮 1 天就賣一半")
+    if long and t.get("long"):
+        out.append(f"{name} 已持有 {t['days']} 個交易日（超過 {RR.WARN_DAYS} 天）")
+    return out
+
+
+def _lot_html(t: dict) -> str:
+    long = (f"<div class='l warn'>已持有 {t['days']} 個交易日（超過 {RR.WARN_DAYS} 天）</div>" if t.get("long")
+            else f"<div class='l'>已持有 {t['days']} 個交易日</div>")
+    return (f"<div class='lot'><div class='h'><span>{t['entry_date'][5:]} 進場 {_n(t['entry_price'])}"
+            f"（現價 {_n(t['now_price'])}）</span>"
+            f"<span class='{_sign_cls(t['now_ret'])}'>{_pct(t['now_ret'], 1, True)}</span></div>"
+            f"<div class='l'>MACD 半：{_macd_state(t)}</div>"
+            f"<div class='l'>大盤半：{_mkt_state(t)}</div>{long}</div>")
 
 
 def _rule_html(day: dict) -> str:
@@ -314,36 +340,57 @@ def _rule_html(day: dict) -> str:
         return "<p class='note'>今天休市。</p>"
     when = "收盤確認" if r.get("final") else f"{r.get('made_at')} 盤中暫定，收盤後會再確認"
     if r["new"]:
-        head = "<p class='big up'>⚠️ 出現買進訊號</p>"
+        head = "<p class='big up'>⚠️ 出現買進訊號：每個標的買一批</p>"
     elif r["cond"]:
-        head = "<p class='big'>條件仍成立（持有中不重複進場）</p>"
+        head = "<p class='big'>條件仍成立（只在新出現那天買進）</p>"
     else:
         head = "<p class='big'>沒有買進訊號</p>"
     out = (head + f"<p class='sub'>{when}・RSI {r['rsi']:.1f}（&lt; 30）・指數 {_n(r['index'], 0)}"
-           f"／下軌 {_n(r['lower'], 0)}{'（已碰到）' if r['index'] <= r['lower'] else ''}</p>")
-    op = r.get("open") or {}
-    if op:
-        out += "<h3>規則推算的持有部位（各分兩半出場）</h3>"
-        for a, t in op.items():
-            out += (f"<div class='asset'><div class='h'><span>{a} {NAMES_RULE.get(a, '')}</span>"
-                    f"<span class='{_sign_cls(t['now_ret'])}'>{_pct(t['now_ret'], 1, True)}</span></div>"
-                    f"<div class='l'>{t['entry_date'][5:]} 進場 {_n(t['entry_price'])}</div>"
-                    f"<div class='l'>MACD 一半：{_macd_state(t)}</div>"
-                    f"<div class='l'>20 日線一半：{_ma_state(t)}</div></div>")
+           f"／下軌 {_n(r['lower'], 0)}{'（已碰到）' if r['index'] <= r['lower'] else ''}"
+           + (f"・20 日線 {_n(r['ma20'], 0)}" if r.get("ma20") else "") + "</p>")
+    for a in r.get("skipped_today") or []:
+        out += f"<p class='sub warn'>{a} {NAMES_RULE.get(a, '')}：已滿 {RR.MAX_LOTS} 批，略過</p>"
+    lots = rule_lots(r)
+    if lots:
+        out += "<h3>規則推算的持有批次（每批分兩半出場）</h3>"
+        for a in RR.ASSETS:
+            ls = [t for t in lots if t["asset"] == a]
+            if ls:
+                out += (f"<div class='asset'><div class='h'><span>{a} {NAMES_RULE.get(a, '')}</span>"
+                        f"<span class='sub'>{len(ls)} 批</span></div>" + "".join(_lot_html(t) for t in ls) + "</div>")
+    elif r.get("version"):
+        out += "<p class='sub'>目前沒有持有批次。</p>"
     else:
-        out += "<p class='sub'>目前沒有持有部位。</p>"
-    rec = r.get("recent") or []
+        out += "<p class='sub'>這筆紀錄是舊版規則產生的，下次執行會改用新版。</p>"
+    rec = [t for t in r.get("recent") or [] if "mkt_exit" in t]
     st = r.get("stats") or {}
     bt, lv = st.get("回測") or {}, st.get("上線後") or {}
     trs = "".join(f"<tr><td>{t['entry_date']}{' ★' if t.get('live') else ''}</td><td>{t['asset']}</td>"
                   f"<td class='{_sign_cls(t['ret'])}'>{_pct(t['ret'], 1, True)}</td><td>{t['days']}</td></tr>"
                   for t in reversed(rec))
-    out += ("<details><summary>最近交易與規則說明</summary>"
+    out += ("<details><summary>最近出場與規則說明</summary>"
             + (f"<div class='scroll'><table><tr><th>進場日</th><th>標的</th><th>報酬</th><th>天數</th></tr>{trs}</table></div>" if trs else "")
-            + f"<p class='note'>回測（2016 起）{bt.get('n', 0)} 筆，勝率 {_pct(bt.get('win'), 0)}，每筆 {_pct(bt.get('avg'), 2, True)}（已扣成本）；"
-            f"上線後 {lv.get('n', 0)} 筆" + (f"，勝率 {_pct(lv.get('win'), 0)}，每筆 {_pct(lv.get('avg'), 2, True)}" if lv.get("n") else "") + "。★＝上線後。</p>"
-            "<p class='note'>進場：加權指數 RSI &lt; 30 且碰到布林下軌。出場分兩半：MACD 柱狀體轉正後連續 2 天縮小；"
-            "站上 20 日線後再跌破。部位是依規則推算，不是你實際的持股；訊號後大盤仍可能再跌 15% 以上。</p></details>")
+            + f"<p class='note'>回測（2016 起）已完全出場 {bt.get('n', 0)} 批，勝率 {_pct(bt.get('win'), 0)}，"
+            f"每批 {_pct(bt.get('avg'), 2, True)}（兩半平均、已扣成本），另有 {bt.get('open', 0)} 批持有中；"
+            f"上線後已完全出場 {lv.get('n', 0)} 批" + (f"，勝率 {_pct(lv.get('win'), 0)}，每批 {_pct(lv.get('avg'), 2, True)}" if lv.get("n") else "")
+            + f"，持有中 {lv.get('open', 0)} 批。★＝上線後。</p>"
+            "<p class='note'>進場：加權指數 RSI &lt; 30 且碰到布林下軌，條件新出現那天每個標的買一批（持有中也照買，"
+            "每個標的最多同時 3 批）。每批分兩半出場，報酬以該批進場價計算："
+            "MACD 半＝報酬達 +3% 且 MACD 柱狀體連續 2 天縮小；"
+            "大盤半＝第一次達 +3% 那天若加權指數在 20 日線以下就賣，否則續抱到加權指數跌破 20 日線。"
+            "沒有時間上限，個股持有超過 60 個交易日只提醒。報酬用還原權息價計算。"
+            "部位是依規則推算，不是你實際的持股；訊號後大盤仍可能再跌 15% 以上。</p></details>")
+    return out
+
+
+def rule_sold_today(r: dict, today: str) -> list[str]:
+    """今天觸發賣出的半批：持有中與已完全出場的都算。"""
+    names = (("macd_exit", "MACD 半"), ("mkt_exit", "大盤半"))
+    out = []
+    for t in rule_lots(r) + [t for t in (r or {}).get("recent") or [] if "mkt_exit" in t]:
+        for k, n in names:
+            if (t.get(k) or {}).get("date") == today:
+                out.append(f"{t['asset']} {NAMES_RULE.get(t['asset'], '')}（{t['entry_date'][5:]} 批）{n}")
     return out
 
 
@@ -363,14 +410,9 @@ def _summary_html(day: dict) -> str:
         li.append(f"<b class='k'>09:40</b>{_arrow(i['pred_up'])}・預估 {_n(i['close_mid'], 0)}・{_hit(i)}")
     if r and r.get("status") != "closed":
         sig = "<span class='warn'>⚠️ 出現買進訊號</span>" if r.get("new") else "無買進訊號"
-        today = day.get("date", "")
-        sold = [f"{t['asset']} {'MACD' if (t.get('macd_exit') or {}).get('date') == today else '20 日線'}一半"
-                for t in (r.get("open") or {}).values()
-                if today in ((t.get("macd_exit") or {}).get("date", ""), (t.get("ma20_exit") or {}).get("date", ""))]
-        sold += [f"{t['asset']} 全部出場" for t in (r.get("recent") or [])
-                 if today in ((t.get("macd_exit") or {}).get("date", ""), (t.get("ma20_exit") or {}).get("date", ""))]
+        sold = rule_sold_today(r, day.get("date", ""))
         li.append(f"<b class='k'>規則</b>{sig}" + (f"・<span class='warn'>今天賣出：{'、'.join(sold)}</span>" if sold else "・無賣出"))
-        watch = [w for t in (r.get("open") or {}).values() for w in _watch(t)]
+        watch = [w for t in rule_lots(r) for w in _watch(t)]
         if watch:
             li.append(f"<b class='k'>留意</b>{'；'.join(watch)}")
     if f.get("amount"):

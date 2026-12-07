@@ -18,10 +18,13 @@ DAY = {
 }
 
 
-def _pos(gap=0.002, macd_exit=None):
-    return {"asset": "2317", "entry_date": "2026-11-03", "now_ret": -0.07,
-            "macd": {"hist": [-0.8, 0.2, 0.9], "armed": True, "sold": False},
-            "ma20": {"ma": 231.0, "gap": gap, "armed": True, "sold": False}, "macd_exit": macd_exit}
+def _pos(gap=0.002, macd_exit=None, days=20):
+    """規則 v2 的一批：已達 3%，大盤半續抱中；gap＝加權指數高於 20 日線多少。"""
+    return [{"asset": "2317", "entry_date": "2026-11-03", "entry_price": 245.5, "now_price": 255.0, "now_ret": 0.04,
+             "days": days, "long": days > 60, "open": True,
+             "macd": {"hist": [0.2, 0.5, 0.9], "shrink": 0, "sold": macd_exit is not None},
+             "mkt": {"index": 40000 * (1 + gap), "ma": 40000.0, "reached": True, "sold": False},
+             "macd_exit": macd_exit, "mkt_exit": None}]
 
 
 class FakeSMTP:

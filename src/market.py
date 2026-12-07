@@ -452,9 +452,7 @@ def task_close(force=False, wait_min: float = 25) -> None:
     except Exception as e:  # noqa: BLE001  看法失敗不能影響收盤整理
         warn(f"技術面看法產生失敗：{type(e).__name__}: {e}")
     try:
-        q2 = S.fetch_mis(RR.ASSETS)
-        live = {"t00": q["price"], **{a: close_map.get(a) or (q2.get(a) or {}).get("price") for a in RR.ASSETS}}
-        put(rec, "rule", _rule_record(RR.replay(*rule_inputs(live)), now().strftime("%H:%M"), final=True))
+        rule_close(rec, q["price"], close_map)
     except Exception as e:  # noqa: BLE001  規則失敗不影響收盤整理
         warn(f"超跌反彈規則收盤確認失敗：{e}")
     save_day(rec)
@@ -466,8 +464,17 @@ def task_close(force=False, wait_min: float = 25) -> None:
     print(json.dumps(_clean(c), ensure_ascii=False)[:2000])
 
 
+def rule_close(rec: dict, index_close: float, close_map: dict | None) -> None:
+    """收盤正式判斷：寫進 rec['rule']（final=True），和 12:40 的 rec['midday'] 分開保存。"""
+    close_map = close_map or {}
+    miss = [a for a in RR.ASSETS if not close_map.get(a)]
+    q2 = S.fetch_mis(miss) if miss else {}
+    live = {"t00": index_close, **{a: close_map.get(a) or (q2.get(a) or {}).get("price") for a in RR.ASSETS}}
+    put(rec, "rule", _rule_record(RR.replay(*rule_inputs(live)), now().strftime("%H:%M"), final=True))
+
+
 def rule_inputs(live: dict | None = None):
-    """加權指數收盤（每 5 秒指數的收盤）與規則標的收盤；live＝今天盤中暫定價（{'t00': 價, '0050': 價, ...}）。"""
+    """加權指數收盤（每 5 秒指數的收盤）、規則標的原始收盤與除權息表；live＝今天盤中暫定價（{'t00': 價, '0050': 價, ...}）。"""
     intr = _csv("intraday.csv")
     idx = pd.Series(intr["close"].values, index=pd.to_datetime(intr["date"])).sort_index()
     px = store.load_daily("price")
@@ -483,12 +490,16 @@ def rule_inputs(live: dict | None = None):
                 prices.loc[today, a] = live[a]
         idx = idx.sort_index()
     prices = prices.reindex(columns=RR.ASSETS).reindex(idx.index).ffill()
-    return idx, prices
+    div = store.load_dividends()
+    if not div.empty:
+        div = div[div["code"].isin(RR.ASSETS)]
+    return idx, prices, div
 
 
 def _rule_record(res: dict, made_at: str, final: bool) -> dict:
     closed = sorted((t for t in res["trades"] if "ret" in t), key=lambda t: (t["entry_date"], t["asset"]))
-    return {"made_at": made_at, "final": final, **{k: res[k] for k in ("date", "rsi", "lower", "index", "cond", "new", "prev_cond")},
+    return {"made_at": made_at, "final": final, "version": 2,
+            **{k: res[k] for k in ("date", "rsi", "lower", "index", "ma20", "cond", "new", "prev_cond", "skipped_today")},
             "open": res["open"], "recent": closed[-12:],
             "stats": RR.stats(res["trades"], config.FEE_RATE * 2 + 0.001, config.ROUND_TRIP_COST)}
 

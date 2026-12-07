@@ -92,26 +92,22 @@ def intraday(day: dict) -> tuple[str, str] | None:
     return sub, "\n".join(x for x in lines if x) + "\n" + FOOT
 
 
-def _open_positions(rec: dict) -> dict:
-    return (rec or {}).get("open") or {}
-
-
 def watch_items(rec: dict) -> list[str]:
-    from .today_page import _watch
-    return [w for t in _open_positions(rec).values() for w in _watch(t)]
+    from .today_page import _watch, rule_lots
+    return [w for t in rule_lots(rec) for w in _watch(t, long=False)]
 
 
 def exits_today(rec: dict, today: str) -> list[str]:
-    out = []
-    for a, t in _open_positions(rec).items():
-        for k, name in (("macd_exit", "MACD 一半"), ("ma20_exit", "20 日線一半")):
-            if ((t.get(k) or {}).get("date")) == today:
-                out.append(f"{a} {NAMES.get(a, '')} {name}")
-    for t in (rec or {}).get("recent") or []:
-        for k, name in (("macd_exit", "MACD 一半"), ("ma20_exit", "20 日線一半")):
-            if ((t.get(k) or {}).get("date")) == today:
-                out.append(f"{t['asset']} {NAMES.get(t['asset'], '')} {name}")
-    return out
+    from .today_page import rule_sold_today
+    return rule_sold_today(rec, today)
+
+
+def long_today(rec: dict) -> list[str]:
+    """今天第一次超過 60 個交易日的個股批次（只在那一天提醒）。"""
+    from .rule_rebound import WARN_DAYS
+    from .today_page import rule_lots
+    return [f"{t['asset']} {NAMES.get(t['asset'], '')}（{t['entry_date'][5:]} 批）已持有 {t['days']} 個交易日"
+            for t in rule_lots(rec) if t.get("long") and t["days"] == WARN_DAYS + 1]
 
 
 def midday(day: dict, prev: dict | None) -> tuple[str, str] | None:
@@ -137,7 +133,9 @@ def midday(day: dict, prev: dict | None) -> tuple[str, str] | None:
     lines = [f"{today} 12:40 超跌反彈規則（盤中暫定，收盤後會再確認）",
              f"加權指數 {m['index']:,.0f}・RSI {m['rsi']:.1f}（需 < 30）・布林下軌 {m['lower']:,.0f}"]
     if m.get("new"):
-        lines.append("⚠️ 加權指數 RSI 低於 30 且碰到布林下軌：出現買進訊號。")
+        lines.append("⚠️ 加權指數 RSI 低於 30 且碰到布林下軌：出現買進訊號，每個標的買一批。")
+        for a in m.get("skipped_today") or []:
+            lines.append(f"{a} {NAMES.get(a, '')}：已滿 3 批，略過")
     if ex:
         lines.append("以目前價格，今天收盤會觸發：" + "；".join(ex))
     if fresh:
@@ -164,11 +162,13 @@ def close(day: dict) -> tuple[str, str] | None:
         lines.append(f"09:40 預測{_dir(i['pred_up'])}：{'命中' if i.get('hit') else '未命中'}{rng}")
     if r:
         ex = exits_today(r, day["date"])
-        lines.append("超跌反彈規則：" + ("⚠️ 出現買進訊號" if r.get("new") else "無買進訊號")
+        lines.append("超跌反彈規則：" + ("⚠️ 出現買進訊號，每個標的買一批" if r.get("new") else "無買進訊號")
                      + ("；今天觸發賣出：" + "；".join(ex) if ex else "；今天無賣出"))
         w = watch_items(r)
         if w:
             lines.append("留意：" + "；".join(w))
+        for x in long_today(r):
+            lines.append(f"⏰ {x}，超過 60 天仍未出場（只提醒，不自動賣出）")
     return sub, "\n".join(lines) + "\n" + FOOT
 
 
