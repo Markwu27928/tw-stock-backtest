@@ -53,6 +53,10 @@ def _rolling_hit(rows, window=12):
     return out
 
 
+def _num(x):
+    return None if x is None or pd.isna(x) else float(x)
+
+
 def live_table(panel, live) -> dict:
     """本月持股：進場後到最新收盤的報酬。"""
     if not live:
@@ -73,7 +77,8 @@ def live_table(panel, live) -> dict:
             if live["entry"] is not None:
                 r = float(panel.tri.at[last, c] / panel.tri.at[live["entry"], c] - 1 - config.ROUND_TRIP_COST)
             picks.append({"code": c, "name": str(panel.names.get(c, "")), "score": float(top[c]),
-                          "rev_yoy": float(f.at[c, "rev_yoy"]), "close": float(f.at[c, "close"]), "ret": r})
+                          "rev_yoy": float(f.at[c, "rev_yoy"]), "close": float(f.at[c, "close"]), "ret": r,
+                          **{k: _num(f.at[c, k]) for k in ("yoy_3m", "yoy_accel") if k in f.columns}})
         out["strategies"][s] = picks
     return out
 
@@ -153,6 +158,14 @@ th:first-child,td:first-child{text-align:left}th{color:var(--text-secondary);fon
 .tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;
 padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;white-space:nowrap;z-index:2}
 .note{font-size:12px;color:var(--text-muted)}
+.focus{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--grid);border-radius:10px}
+.focus h3{margin:0 0 6px;font-size:15px}
+.fo{margin:0;padding-left:0;list-style:none}.fo li{padding:6px 0;border-top:1px solid var(--grid)}
+.fo li:first-child{border-top:0}
+.fh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fl{font-size:13px;color:var(--text-secondary);margin-top:2px;overflow-wrap:anywhere}
+.tag{font-size:12px;color:var(--text-muted);font-weight:400}
+.note.warn{color:var(--series-2)}
 .bar{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--series-1)}
 details summary{cursor:pointer;color:var(--text-secondary);font-size:13px}
 details.card>summary{list-style-position:inside}details.card>summary h2{margin:0}h3{font-size:14px;margin:12px 0 4px;color:var(--text-secondary)}
@@ -232,6 +245,39 @@ def _picks_table(picks, show_ret=True, bench=None, bench_name="0050"):
     note = (f"<p class='note'>報酬已扣手續費與證交稅；vs {bench_name} 為與 {bench_name} 相差的百分點。</p>"
             if show_ret else "")
     return f"<div class='scroll'><table>{head}{''.join(rows)}</table></div>{note}"
+
+
+def _focus_html(picks, show_ret=True) -> str:
+    """方案 B 最值得關注前三（技術與產業地位＋營收強度）。"""
+    from . import focus
+    fc = focus.pick(picks)
+    if not fc["top"] and not fc["unrated"]:
+        return ""
+    sv = lambda x: "—" if x["strength"] is None else f"{x['strength']:.0f}"
+    items = "".join(
+        f"<li><div class='fh'><span><b>{i}. {html.escape(x['code'])} {html.escape(x['name'])}</b>"
+        f"　<span class='tag'>{focus.TIER_TEXT[x['tier']]}</span></span>"
+        + (f"<span class='{_sign_cls(x.get('ret'))}'>{_pct(x.get('ret'), 1, True)}</span>" if show_ret else "")
+        + f"</div><div class='fl'>{html.escape(x['theme'])}；{html.escape(x['position'])}</div>"
+        f"<div class='fl'>營收強度 {sv(x)}"
+        f"（營收年增 {_pct(x.get('rev_yoy'), 0, True)}"
+        + (f"，近 3 個月 {_pct(x.get('yoy_3m'), 0, True)}" if x.get("yoy_3m") is not None else "")
+        + ")</div></li>" for i, x in enumerate(fc["top"], 1))
+    rest = [x for x in fc["rated"] if x not in fc["top"]]
+    rest_html = "".join(f"<li><div class='fh'><span>{html.escape(x['code'])} {html.escape(x['name'])}"
+                        f"　<span class='tag'>{focus.TIER_TEXT[x['tier']]}</span></span><span>營收強度 {sv(x)}</span></div>"
+                        f"<div class='fl'>{html.escape(x['theme'])}</div></li>" for x in rest)
+    unr = "、".join(f"{x['code']} {x['name']}" for x in fc["unrated"])
+    reviewed = max((x["reviewed"] for x in fc["rated"]), default="")
+    return ("<div class='focus'><h3>最值得關注前三</h3>"
+            + (f"<ol class='fo'>{items}</ol>" if items else "<p class='note'>本月清單裡沒有符合「新技術或龍頭」的股票。</p>")
+            + (f"<p class='note warn'>尚未評估技術與產業地位：{html.escape(unr)}</p>" if unr else "")
+            + "<details><summary>怎麼挑的、其他幾檔</summary>"
+            + (f"<ol class='fo'>{rest_html}</ol>" if rest_html else "")
+            + "<p class='note'>先看技術與產業地位：主要產品屬於最新技術、且在自己領域是龍頭（全球或台灣前二）排最前，只符合一項的其次；"
+            "同一級再比營收強度（這 10 檔裡最新月營收年增、近 3 個月營收年增、年增率加速三項的排名平均，0～100）。"
+            f"技術與產業地位是人工依公開資訊評估（{reviewed or '—'}），會隨產業變化。"
+            "這個篩選沒有經過回測，只代表值得關注，不代表報酬會比其他幾檔好。</p></details></div>")
 
 
 MIN_MONTHS_FOR_VERDICT = 24
@@ -326,6 +372,7 @@ def _verdict_html(data: dict) -> str:
     out += (f"<h2 style='margin-top:4px'>{label}</h2>"
             f"<p class='sub'>每檔資金相同，{entry}，約 {_next_exit_hint(str(live['decision']))} 收盤賣出並換成下個月清單。"
             f"資料至 {live['asof']}，同期 {bench} {_pct(live.get('bench_ret'), 1, True)}。</p>"
+            + (_focus_html(picks, live.get("entry") is not None) if s == "B" else "")
             + _picks_table(picks, live.get("entry") is not None, live.get("bench_ret"), bench))
     return out
 
@@ -458,6 +505,7 @@ def render(data: dict) -> str:
         tabs = "".join(f"<button data-key='{s}' aria-pressed='{str(i == 0).lower()}'>{s} {names[s]}</button>"
                        for i, s in enumerate(live["strategies"]))
         panes = "".join(f"<div data-pane='live' data-key='{s}' {'hidden' if i else ''}>"
+                        f"{_focus_html(pk, live.get('entry') is not None) if s == 'B' else ''}"
                         f"{_picks_table(pk, live.get('entry') is not None, live.get('bench_ret'), data['config']['bench'])}</div>"
                         for i, (s, pk) in enumerate(live["strategies"].items()))
         entry_txt = f"{live['entry']} 收盤進場" if live.get("entry") else "下一個交易日收盤進場"

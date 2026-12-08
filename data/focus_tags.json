@@ -1,0 +1,13 @@
+{
+  "_說明": "方案 B「最值得關注前三」用的人工評估：tech＝主要產品屬於目前最新的技術（AI、先進製程、先進封裝等）；leader＝在自己的領域是龍頭（全球或台灣前二）。依公開資訊整理，會隨產業變化，需要定期檢查。",
+  "2383": {"name": "台光電", "tech": true, "leader": true, "theme": "AI 伺服器與交換器用高速銅箔基板", "position": "高速、無鹵素銅箔基板全球市占領先", "reviewed": "2026-12-08"},
+  "3443": {"name": "創意", "tech": true, "leader": true, "theme": "先進製程 ASIC 設計服務（3 奈米以下、先進封裝、HBM 介面）", "position": "台灣 ASIC 設計服務兩強之一，台積電轉投資", "reviewed": "2026-12-08"},
+  "3231": {"name": "緯創", "tech": true, "leader": true, "theme": "AI 伺服器 GPU 基板與模組", "position": "輝達 GPU 基板主要供應商", "reviewed": "2026-12-08"},
+  "8046": {"name": "南電", "tech": true, "leader": false, "theme": "AI 晶片用 ABF 載板", "position": "國內 ABF 載板第二，在欣興之後", "reviewed": "2026-12-08"},
+  "6213": {"name": "聯茂", "tech": true, "leader": false, "theme": "高速銅箔基板", "position": "規模在台光電之後", "reviewed": "2026-12-08"},
+  "2404": {"name": "漢唐", "tech": false, "leader": true, "theme": "晶圓廠無塵室與廠務工程", "position": "國內半導體廠務工程龍頭（工程服務，不是技術產品）", "reviewed": "2026-12-08"},
+  "2357": {"name": "華碩", "tech": false, "leader": true, "theme": "主機板、電競筆電與 PC", "position": "主機板與電競筆電全球領先（以消費性產品為主）", "reviewed": "2026-12-08"},
+  "6691": {"name": "洋基工程", "tech": false, "leader": false, "theme": "半導體廠務與無塵室工程", "position": "廠務工程同業，規模小於漢唐", "reviewed": "2026-12-08"},
+  "3055": {"name": "蔚華科", "tech": false, "leader": false, "theme": "半導體測試設備與材料代理", "position": "代理與設備服務，不是龍頭", "reviewed": "2026-12-08"},
+  "1709": {"name": "和益", "tech": false, "leader": false, "theme": "清潔劑原料（烷基苯）等化工", "position": "傳統化工原料", "reviewed": "2026-12-08"}
+}
