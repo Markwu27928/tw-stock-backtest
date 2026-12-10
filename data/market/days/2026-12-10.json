@@ -88,5 +88,447 @@
    "mae": 0.004818,
    "n": 1924
   }
+ },
+ "midday": {
+  "status": "ok",
+  "quote_time": "12:40:10",
+  "made_at": "12:40",
+  "final": false,
+  "version": 2,
+  "date": "2026-12-10",
+  "rsi": 42.919428,
+  "lower": 36172.297707,
+  "index": 39096.45,
+  "ma20": 39778.147,
+  "cond": false,
+  "new": false,
+  "prev_cond": false,
+  "skipped_today": [],
+  "open": {
+   "0050": [
+    {
+     "asset": "0050",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 100.6,
+     "macd_exit": null,
+     "mkt_exit": null,
+     "hit_date": null,
+     "live": false,
+     "open": true,
+     "now_price": 91.525,
+     "now_ret": -0.090209,
+     "days": 27,
+     "macd": {
+      "hist": [
+       0.458863,
+       0.228759,
+       0.163809
+      ],
+      "shrink": 2,
+      "sold": false
+     },
+     "mkt": {
+      "index": 39096.45,
+      "ma": 39778.147,
+      "reached": false,
+      "sold": false
+     },
+     "long": false
+    }
+   ],
+   "2330": [
+    {
+     "asset": "2330",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 2295.0,
+     "macd_exit": null,
+     "mkt_exit": {
+      "date": "2026-11-11",
+      "price": 2395.0,
+      "ret": 0.043573
+     },
+     "hit_date": "2026-11-11",
+     "live": false,
+     "open": true,
+     "now_price": 2122.5,
+     "now_ret": -0.075163,
+     "days": 27,
+     "macd": {
+      "hist": [
+       6.626976,
+       1.343082,
+       -1.548591
+      ],
+      "shrink": 2,
+      "sold": false
+     },
+     "mkt": {
+      "index": 39096.45,
+      "ma": 39778.147,
+      "reached": true,
+      "sold": true
+     },
+     "long": false
+    }
+   ],
+   "2317": [
+    {
+     "asset": "2317",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 245.5,
+     "macd_exit": null,
+     "mkt_exit": null,
+     "hit_date": null,
+     "live": false,
+     "open": true,
+     "now_price": 214.25,
+     "now_ret": -0.127291,
+     "days": 27,
+     "macd": {
+      "hist": [
+       0.670531,
+       0.456568,
+       0.267636
+      ],
+      "shrink": 2,
+      "sold": false
+     },
+     "mkt": {
+      "index": 39096.45,
+      "ma": 39778.147,
+      "reached": false,
+      "sold": false
+     },
+     "long": false
+    }
+   ],
+   "2454": [
+    {
+     "asset": "2454",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 3675.0,
+     "macd_exit": null,
+     "mkt_exit": {
+      "date": "2026-11-10",
+      "price": 3830.0,
+      "ret": 0.042177
+     },
+     "hit_date": "2026-11-10",
+     "live": false,
+     "open": true,
+     "now_price": 3797.5,
+     "now_ret": 0.033333,
+     "days": 27,
+     "macd": {
+      "hist": [
+       19.849017,
+       3.634743,
+       6.182856
+      ],
+      "shrink": 0,
+      "sold": false
+     },
+     "mkt": {
+      "index": 39096.45,
+      "ma": 39778.147,
+      "reached": true,
+      "sold": true
+     },
+     "long": false
+    }
+   ],
+   "1717": [
+    {
+     "asset": "1717",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 62.3,
+     "macd_exit": null,
+     "mkt_exit": null,
+     "hit_date": null,
+     "live": false,
+     "open": true,
+     "now_price": 52.65,
+     "now_ret": -0.154896,
+     "days": 27,
+     "macd": {
+      "hist": [
+       0.422588,
+       0.335189,
+       0.385128
+      ],
+      "shrink": 0,
+      "sold": false
+     },
+     "mkt": {
+      "index": 39096.45,
+      "ma": 39778.147,
+      "reached": false,
+      "sold": false
+     },
+     "long": false
+    }
+   ]
+  },
+  "recent": [
+   {
+    "asset": "2330",
+    "lot": 17,
+    "entry_date": "2025-03-31",
+    "entry_price": 910.0,
+    "macd_exit": {
+     "date": "2025-05-16",
+     "price": 998.0,
+     "ret": 0.096703
+    },
+    "mkt_exit": {
+     "date": "2025-04-01",
+     "price": 944.0,
+     "ret": 0.037363
+    },
+    "hit_date": "2025-04-01",
+    "live": false,
+    "ret": 0.067033,
+    "days": 31
+   },
+   {
+    "asset": "2454",
+    "lot": 17,
+    "entry_date": "2025-03-31",
+    "entry_price": 1390.0,
+    "macd_exit": {
+     "date": "2025-07-16",
+     "price": 1410.0,
+     "ret": 0.034365
+    },
+    "mkt_exit": {
+     "date": "2025-04-01",
+     "price": 1460.0,
+     "ret": 0.05036
+    },
+    "hit_date": "2025-04-01",
+    "live": false,
+    "ret": 0.042362,
+    "days": 73
+   },
+   {
+    "asset": "0050",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 158.4,
+    "macd_exit": {
+     "date": "2025-05-07",
+     "price": 170.35,
+     "ret": 0.075442
+    },
+    "mkt_exit": {
+     "date": "2025-04-11",
+     "price": 164.55,
+     "ret": 0.038826
+    },
+    "hit_date": "2025-04-11",
+    "live": false,
+    "ret": 0.057134,
+    "days": 21
+   },
+   {
+    "asset": "1717",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 25.65,
+    "macd_exit": {
+     "date": "2025-05-14",
+     "price": 26.6,
+     "ret": 0.086031
+    },
+    "mkt_exit": {
+     "date": "2025-04-15",
+     "price": 27.2,
+     "ret": 0.060429
+    },
+    "hit_date": "2025-04-15",
+    "live": false,
+    "ret": 0.07323,
+    "days": 26
+   },
+   {
+    "asset": "2317",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 138.5,
+    "macd_exit": {
+     "date": "2025-05-08",
+     "price": 146.0,
+     "ret": 0.054152
+    },
+    "mkt_exit": {
+     "date": "2025-06-02",
+     "price": 152.5,
+     "ret": 0.101083
+    },
+    "hit_date": "2025-04-29",
+    "live": false,
+    "ret": 0.077617,
+    "days": 38
+   },
+   {
+    "asset": "2330",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 848.0,
+    "macd_exit": {
+     "date": "2025-05-07",
+     "price": 928.0,
+     "ret": 0.09434
+    },
+    "mkt_exit": {
+     "date": "2025-04-11",
+     "price": 889.0,
+     "ret": 0.048349
+    },
+    "hit_date": "2025-04-11",
+    "live": false,
+    "ret": 0.071344,
+    "days": 21
+   },
+   {
+    "asset": "2454",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 1295.0,
+    "macd_exit": {
+     "date": "2025-07-15",
+     "price": 1395.0,
+     "ret": 0.098434
+    },
+    "mkt_exit": {
+     "date": "2025-04-11",
+     "price": 1385.0,
+     "ret": 0.069498
+    },
+    "hit_date": "2025-04-11",
+    "live": false,
+    "ret": 0.083966,
+    "days": 69
+   },
+   {
+    "asset": "0050",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 84.45,
+    "macd_exit": {
+     "date": "2026-12-07",
+     "price": 91.65,
+     "ret": 0.085258
+    },
+    "mkt_exit": {
+     "date": "2026-11-23",
+     "price": 87.0,
+     "ret": 0.030195
+    },
+    "hit_date": "2026-11-23",
+    "live": false,
+    "ret": 0.057726,
+    "days": 11
+   },
+   {
+    "asset": "1717",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 48.0,
+    "macd_exit": {
+     "date": "2026-12-07",
+     "price": 50.6,
+     "ret": 0.054167
+    },
+    "mkt_exit": {
+     "date": "2026-11-23",
+     "price": 50.0,
+     "ret": 0.041667
+    },
+    "hit_date": "2026-11-23",
+    "live": false,
+    "ret": 0.047917,
+    "days": 11
+   },
+   {
+    "asset": "2317",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 210.0,
+    "macd_exit": {
+     "date": "2026-12-08",
+     "price": 217.0,
+     "ret": 0.033333
+    },
+    "mkt_exit": {
+     "date": "2026-11-24",
+     "price": 226.5,
+     "ret": 0.078571
+    },
+    "hit_date": "2026-11-24",
+    "live": false,
+    "ret": 0.055952,
+    "days": 12
+   },
+   {
+    "asset": "2330",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 2000.0,
+    "macd_exit": {
+     "date": "2026-12-07",
+     "price": 2140.0,
+     "ret": 0.07
+    },
+    "mkt_exit": {
+     "date": "2026-11-24",
+     "price": 2230.0,
+     "ret": 0.115
+    },
+    "hit_date": "2026-11-24",
+    "live": false,
+    "ret": 0.0925,
+    "days": 11
+   },
+   {
+    "asset": "2454",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 3350.0,
+    "macd_exit": {
+     "date": "2026-11-26",
+     "price": 3705.0,
+     "ret": 0.10597
+    },
+    "mkt_exit": {
+     "date": "2026-11-23",
+     "price": 3685.0,
+     "ret": 0.1
+    },
+    "hit_date": "2026-11-23",
+    "live": false,
+    "ret": 0.102985,
+    "days": 4
+   }
+  ],
+  "stats": {
+   "回測": {
+    "n": 95,
+    "win": 1.0,
+    "avg": 0.066202,
+    "open": 5
+   },
+   "上線後": {
+    "n": 0,
+    "win": null,
+    "avg": null,
+    "open": 0
+   }
+  }
  }
 }
