@@ -37,7 +37,9 @@
     "acc_250": 0.764
    }
   },
-  "night_alignment": 0
+  "night_alignment": 0,
+  "actual_up": false,
+  "hit": true
  },
  "intraday": {
   "status": "ok",
@@ -87,7 +89,11 @@
    "coverage_80": 0.812987,
    "mae": 0.004818,
    "n": 1925
-  }
+  },
+  "actual_up": false,
+  "hit": true,
+  "close_actual": 36814.39,
+  "in_range": true
  },
  "midday": {
   "status": "ok",
@@ -267,6 +273,971 @@
      "mkt": {
       "index": 37071.66,
       "ma": 39437.1575,
+      "reached": false,
+      "sold": false
+     },
+     "long": false
+    }
+   ]
+  },
+  "recent": [
+   {
+    "asset": "2330",
+    "lot": 17,
+    "entry_date": "2025-03-31",
+    "entry_price": 910.0,
+    "macd_exit": {
+     "date": "2025-05-16",
+     "price": 998.0,
+     "ret": 0.096703
+    },
+    "mkt_exit": {
+     "date": "2025-04-01",
+     "price": 944.0,
+     "ret": 0.037363
+    },
+    "hit_date": "2025-04-01",
+    "live": false,
+    "ret": 0.067033,
+    "days": 31
+   },
+   {
+    "asset": "2454",
+    "lot": 17,
+    "entry_date": "2025-03-31",
+    "entry_price": 1390.0,
+    "macd_exit": {
+     "date": "2025-07-16",
+     "price": 1410.0,
+     "ret": 0.034365
+    },
+    "mkt_exit": {
+     "date": "2025-04-01",
+     "price": 1460.0,
+     "ret": 0.05036
+    },
+    "hit_date": "2025-04-01",
+    "live": false,
+    "ret": 0.042362,
+    "days": 73
+   },
+   {
+    "asset": "0050",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 158.4,
+    "macd_exit": {
+     "date": "2025-05-07",
+     "price": 170.35,
+     "ret": 0.075442
+    },
+    "mkt_exit": {
+     "date": "2025-04-11",
+     "price": 164.55,
+     "ret": 0.038826
+    },
+    "hit_date": "2025-04-11",
+    "live": false,
+    "ret": 0.057134,
+    "days": 21
+   },
+   {
+    "asset": "1717",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 25.65,
+    "macd_exit": {
+     "date": "2025-05-14",
+     "price": 26.6,
+     "ret": 0.086031
+    },
+    "mkt_exit": {
+     "date": "2025-04-15",
+     "price": 27.2,
+     "ret": 0.060429
+    },
+    "hit_date": "2025-04-15",
+    "live": false,
+    "ret": 0.07323,
+    "days": 26
+   },
+   {
+    "asset": "2317",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 138.5,
+    "macd_exit": {
+     "date": "2025-05-08",
+     "price": 146.0,
+     "ret": 0.054152
+    },
+    "mkt_exit": {
+     "date": "2025-06-02",
+     "price": 152.5,
+     "ret": 0.101083
+    },
+    "hit_date": "2025-04-29",
+    "live": false,
+    "ret": 0.077617,
+    "days": 38
+   },
+   {
+    "asset": "2330",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 848.0,
+    "macd_exit": {
+     "date": "2025-05-07",
+     "price": 928.0,
+     "ret": 0.09434
+    },
+    "mkt_exit": {
+     "date": "2025-04-11",
+     "price": 889.0,
+     "ret": 0.048349
+    },
+    "hit_date": "2025-04-11",
+    "live": false,
+    "ret": 0.071344,
+    "days": 21
+   },
+   {
+    "asset": "2454",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 1295.0,
+    "macd_exit": {
+     "date": "2025-07-15",
+     "price": 1395.0,
+     "ret": 0.098434
+    },
+    "mkt_exit": {
+     "date": "2025-04-11",
+     "price": 1385.0,
+     "ret": 0.069498
+    },
+    "hit_date": "2025-04-11",
+    "live": false,
+    "ret": 0.083966,
+    "days": 69
+   },
+   {
+    "asset": "0050",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 84.45,
+    "macd_exit": {
+     "date": "2026-12-07",
+     "price": 91.65,
+     "ret": 0.085258
+    },
+    "mkt_exit": {
+     "date": "2026-11-23",
+     "price": 87.0,
+     "ret": 0.030195
+    },
+    "hit_date": "2026-11-23",
+    "live": false,
+    "ret": 0.057726,
+    "days": 11
+   },
+   {
+    "asset": "1717",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 48.0,
+    "macd_exit": {
+     "date": "2026-12-07",
+     "price": 50.6,
+     "ret": 0.054167
+    },
+    "mkt_exit": {
+     "date": "2026-11-23",
+     "price": 50.0,
+     "ret": 0.041667
+    },
+    "hit_date": "2026-11-23",
+    "live": false,
+    "ret": 0.047917,
+    "days": 11
+   },
+   {
+    "asset": "2317",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 210.0,
+    "macd_exit": {
+     "date": "2026-12-08",
+     "price": 217.0,
+     "ret": 0.033333
+    },
+    "mkt_exit": {
+     "date": "2026-11-24",
+     "price": 226.5,
+     "ret": 0.078571
+    },
+    "hit_date": "2026-11-24",
+    "live": false,
+    "ret": 0.055952,
+    "days": 12
+   },
+   {
+    "asset": "2330",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 2000.0,
+    "macd_exit": {
+     "date": "2026-12-07",
+     "price": 2140.0,
+     "ret": 0.07
+    },
+    "mkt_exit": {
+     "date": "2026-11-24",
+     "price": 2230.0,
+     "ret": 0.115
+    },
+    "hit_date": "2026-11-24",
+    "live": false,
+    "ret": 0.0925,
+    "days": 11
+   },
+   {
+    "asset": "2454",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 3350.0,
+    "macd_exit": {
+     "date": "2026-11-26",
+     "price": 3705.0,
+     "ret": 0.10597
+    },
+    "mkt_exit": {
+     "date": "2026-11-23",
+     "price": 3685.0,
+     "ret": 0.1
+    },
+    "hit_date": "2026-11-23",
+    "live": false,
+    "ret": 0.102985,
+    "days": 4
+   }
+  ],
+  "stats": {
+   "回測": {
+    "n": 95,
+    "win": 1.0,
+    "avg": 0.066202,
+    "open": 5
+   },
+   "上線後": {
+    "n": 0,
+    "win": null,
+    "avg": null,
+    "open": 0
+   }
+  }
+ },
+ "close": {
+  "status": "ok",
+  "made_at": "13:55",
+  "index": 36814.39,
+  "prev": 38880.12,
+  "chg": -0.053131,
+  "high": 37758.85,
+  "low": 36743.82,
+  "breadth": {
+   "up": 45,
+   "down": 1015,
+   "flat": 24,
+   "limit_up": 4,
+   "limit_down": 94
+  },
+  "value": 574823868686.0,
+  "top_gainers": [
+   {
+    "code": "6614",
+    "name": "資拓宏宇",
+    "close": 55.9,
+    "chg": 0.098232
+   },
+   {
+    "code": "6743",
+    "name": "安普新",
+    "close": 35.3,
+    "chg": 0.094574
+   },
+   {
+    "code": "1795",
+    "name": "美時",
+    "close": 129.5,
+    "chg": 0.048583
+   },
+   {
+    "code": "2359",
+    "name": "所羅門",
+    "close": 102.0,
+    "chg": 0.02
+   },
+   {
+    "code": "2207",
+    "name": "和泰車",
+    "close": 540.0,
+    "chg": 0.018868
+   }
+  ],
+  "top_losers": [
+   {
+    "code": "2465",
+    "name": "麗臺",
+    "close": 95.4,
+    "chg": -0.1
+   },
+   {
+    "code": "3189",
+    "name": "景碩",
+    "close": 427.5,
+    "chg": -0.1
+   },
+   {
+    "code": "3701",
+    "name": "大眾控",
+    "close": 58.5,
+    "chg": -0.1
+   },
+   {
+    "code": "3037",
+    "name": "欣興",
+    "close": 604.0,
+    "chg": -0.099851
+   },
+   {
+    "code": "7769",
+    "name": "鴻勁",
+    "close": 2750.0,
+    "chg": -0.099836
+   }
+  ],
+  "top_value": [
+   {
+    "code": "2330",
+    "name": "台積電",
+    "close": 2010.0,
+    "chg": -0.047393,
+    "value": 65770410000.0
+   },
+   {
+    "code": "2454",
+    "name": "聯發科",
+    "close": 3485.0,
+    "chg": -0.081686,
+    "value": 31057310000.0
+   },
+   {
+    "code": "2308",
+    "name": "台達電",
+    "close": 955.0,
+    "chg": -0.086124,
+    "value": 15177704000.0
+   },
+   {
+    "code": "3661",
+    "name": "世芯-KY",
+    "close": 3765.0,
+    "chg": -0.094952,
+    "value": 11771170000.0
+   },
+   {
+    "code": "3653",
+    "name": "健策",
+    "close": 4720.0,
+    "chg": -0.07451,
+    "value": 11248365000.0
+   }
+  ],
+  "sectors": [
+   {
+    "name": "食品",
+    "pct": -0.008
+   },
+   {
+    "name": "居家生活",
+    "pct": -0.0085
+   },
+   {
+    "name": "汽車",
+    "pct": -0.0107
+   },
+   {
+    "name": "紡織纖維",
+    "pct": -0.0162
+   },
+   {
+    "name": "造紙",
+    "pct": -0.0209
+   },
+   {
+    "name": "觀光餐旅",
+    "pct": -0.021
+   },
+   {
+    "name": "生技醫療",
+    "pct": -0.0227
+   },
+   {
+    "name": "橡膠",
+    "pct": -0.0227
+   },
+   {
+    "name": "貿易百貨",
+    "pct": -0.023
+   },
+   {
+    "name": "鋼鐵",
+    "pct": -0.0264
+   },
+   {
+    "name": "資訊服務",
+    "pct": -0.0275
+   },
+   {
+    "name": "水泥",
+    "pct": -0.0283
+   },
+   {
+    "name": "運動休閒",
+    "pct": -0.0283
+   },
+   {
+    "name": "金融保險",
+    "pct": -0.0285
+   },
+   {
+    "name": "航運",
+    "pct": -0.0304
+   },
+   {
+    "name": "化學生技醫療",
+    "pct": -0.0312
+   },
+   {
+    "name": "電子通路",
+    "pct": -0.0316
+   },
+   {
+    "name": "通信網路",
+    "pct": -0.0329
+   },
+   {
+    "name": "其他",
+    "pct": -0.0337
+   },
+   {
+    "name": "電器電纜",
+    "pct": -0.0352
+   },
+   {
+    "name": "數位雲端",
+    "pct": -0.0365
+   },
+   {
+    "name": "建材營造",
+    "pct": -0.0375
+   },
+   {
+    "name": "水泥窯製",
+    "pct": -0.0445
+   },
+   {
+    "name": "綠能環保",
+    "pct": -0.0469
+   },
+   {
+    "name": "電腦及週邊設備",
+    "pct": -0.0499
+   },
+   {
+    "name": "其他電子",
+    "pct": -0.0512
+   },
+   {
+    "name": "化學",
+    "pct": -0.0548
+   },
+   {
+    "name": "半導體",
+    "pct": -0.0548
+   },
+   {
+    "name": "電機機械",
+    "pct": -0.0561
+   },
+   {
+    "name": "機電",
+    "pct": -0.0573
+   },
+   {
+    "name": "電子工業",
+    "pct": -0.0574
+   },
+   {
+    "name": "塑膠化工",
+    "pct": -0.0658
+   },
+   {
+    "name": "油電燃氣",
+    "pct": -0.0667
+   },
+   {
+    "name": "玻璃陶瓷",
+    "pct": -0.0713
+   },
+   {
+    "name": "光電",
+    "pct": -0.0764
+   },
+   {
+    "name": "電子零組件",
+    "pct": -0.0888
+   },
+   {
+    "name": "塑膠",
+    "pct": -0.0889
+   }
+  ],
+  "holdings": [
+   {
+    "strategy": "A",
+    "code": "2034",
+    "price": 20.05,
+    "day": -0.021951,
+    "since": -0.175622
+   },
+   {
+    "strategy": "A",
+    "code": "6177",
+    "price": 40.7,
+    "day": -0.073948,
+    "since": -0.071292
+   },
+   {
+    "strategy": "A",
+    "code": "2603",
+    "price": 251.5,
+    "day": -0.030829,
+    "since": -0.00585
+   },
+   {
+    "strategy": "A",
+    "code": "2464",
+    "price": 166.5,
+    "day": -0.097561,
+    "since": 0.07182
+   },
+   {
+    "strategy": "A",
+    "code": "3563",
+    "price": 494.5,
+    "day": -0.095978,
+    "since": -0.209554
+   },
+   {
+    "strategy": "A",
+    "code": "6770",
+    "price": 47.25,
+    "day": -0.071709,
+    "since": -0.163604
+   },
+   {
+    "strategy": "A",
+    "code": "3701",
+    "price": 58.5,
+    "day": -0.1,
+    "since": -0.164123
+   },
+   {
+    "strategy": "A",
+    "code": "8021",
+    "price": 239.5,
+    "day": -0.099624,
+    "since": -0.385384
+   },
+   {
+    "strategy": "A",
+    "code": "7730",
+    "price": 154.5,
+    "day": -0.080357,
+    "since": -0.137872
+   },
+   {
+    "strategy": "A",
+    "code": "2605",
+    "price": 30.6,
+    "day": -0.022364,
+    "since": -0.062861
+   },
+   {
+    "strategy": "B",
+    "code": "6691",
+    "price": 531.0,
+    "day": -0.065141,
+    "since": -0.059326
+   },
+   {
+    "strategy": "B",
+    "code": "3443",
+    "price": 5915.0,
+    "day": -0.099696,
+    "since": -0.253305
+   },
+   {
+    "strategy": "B",
+    "code": "3055",
+    "price": 115.0,
+    "day": -0.098039,
+    "since": -0.137925
+   },
+   {
+    "strategy": "B",
+    "code": "1709",
+    "price": 35.75,
+    "day": -0.099496,
+    "since": -0.31967
+   },
+   {
+    "strategy": "B",
+    "code": "2383",
+    "price": 3590.0,
+    "day": -0.095718,
+    "since": -0.131307
+   },
+   {
+    "strategy": "B",
+    "code": "8046",
+    "price": 553.0,
+    "day": -0.099349,
+    "since": -0.43692
+   },
+   {
+    "strategy": "B",
+    "code": "6213",
+    "price": 463.0,
+    "day": -0.099222,
+    "since": -0.118877
+   },
+   {
+    "strategy": "B",
+    "code": "2404",
+    "price": 880.0,
+    "day": -0.089027,
+    "since": -0.098634
+   },
+   {
+    "strategy": "B",
+    "code": "2357",
+    "price": 750.0,
+    "day": -0.023438,
+    "since": -0.163153
+   },
+   {
+    "strategy": "B",
+    "code": "3231",
+    "price": 149.0,
+    "day": -0.047923,
+    "since": -0.129379
+   },
+   {
+    "strategy": "C",
+    "code": "6515",
+    "price": 3175.0,
+    "day": -0.099291,
+    "since": -0.207108
+   },
+   {
+    "strategy": "C",
+    "code": "6861",
+    "price": 130.5,
+    "day": -0.096886,
+    "since": -0.28085
+   },
+   {
+    "strategy": "C",
+    "code": "8210",
+    "price": 410.0,
+    "day": -0.095921,
+    "since": -0.323654
+   },
+   {
+    "strategy": "C",
+    "code": "3450",
+    "price": 262.0,
+    "day": -0.099656,
+    "since": -0.26469
+   },
+   {
+    "strategy": "C",
+    "code": "6831",
+    "price": 216.0,
+    "day": -0.098121,
+    "since": -0.31465
+   },
+   {
+    "strategy": "C",
+    "code": "2486",
+    "price": 126.5,
+    "day": -0.096429,
+    "since": -0.2415
+   },
+   {
+    "strategy": "C",
+    "code": "6531",
+    "price": 438.0,
+    "day": -0.099692,
+    "since": -0.358878
+   },
+   {
+    "strategy": "C",
+    "code": "7822",
+    "price": 451.0,
+    "day": -0.0998,
+    "since": -0.308787
+   },
+   {
+    "strategy": "C",
+    "code": "7769",
+    "price": 2750.0,
+    "day": -0.099836,
+    "since": -0.33675
+   },
+   {
+    "strategy": "C",
+    "code": "2233",
+    "price": 91.7,
+    "day": -0.081162,
+    "since": -0.190739
+   }
+  ]
+ },
+ "ma_view": {
+  "v": 1,
+  "date": "2026-12-11",
+  "close": 36814.39,
+  "pct": -0.053131,
+  "stance": "偏空",
+  "score": -5,
+  "score_items": [
+   [
+    "在月線之下",
+    -1
+   ],
+   [
+    "在季線之下",
+    -2
+   ],
+   [
+    "月線下彎",
+    -1
+   ],
+   [
+    "站上月線個股不到一半",
+    -1
+   ]
+  ],
+  "headline": "加權指數 36,814（-5.31%）",
+  "events": [],
+  "flows_pending": true,
+  "support": {
+   "name": "近 20 日低點",
+   "price": 36033.29
+  },
+  "resistance": {
+   "name": "月線",
+   "price": 39424.29
+  },
+  "paras": {
+   "技術面": "收盤在週線、月線、季線、半年線、年線之下；已連續 32 日處於季線之下；均線糾結；月線下彎、季線下彎（與 5 天前相比）；與月線乖離 -6.6%，短線跌深，留意反彈。",
+   "量能": "成交金額 5,748 億，為前 20 日均量的 0.66 倍，價跌量縮。",
+   "法人籌碼": "三大法人買賣超尚未公布（約 15:00 後），略過。",
+   "市場廣度": "上漲 45 家、下跌 1015 家；站上月線的個股 24%、站上季線 9%。",
+   "基本面": "月營收資料不足。",
+   "看法": "偏空：空方占優，反彈未站回壓力前宜保守。支撐：近 20 日低點 36,033；壓力：月線 39,424。"
+  }
+ },
+ "rule": {
+  "made_at": "13:55",
+  "final": true,
+  "version": 2,
+  "date": "2026-12-11",
+  "rsi": 36.111934,
+  "lower": 36077.805876,
+  "index": 36814.39,
+  "ma20": 39424.294,
+  "cond": false,
+  "new": false,
+  "prev_cond": false,
+  "skipped_today": [],
+  "open": {
+   "0050": [
+    {
+     "asset": "0050",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 100.6,
+     "macd_exit": null,
+     "mkt_exit": null,
+     "hit_date": null,
+     "live": false,
+     "open": true,
+     "now_price": 86.15,
+     "now_ret": -0.143638,
+     "days": 28,
+     "macd": {
+      "hist": [
+       0.228759,
+       0.136687,
+       -0.221734
+      ],
+      "shrink": 2,
+      "sold": false
+     },
+     "mkt": {
+      "index": 36814.39,
+      "ma": 39424.294,
+      "reached": false,
+      "sold": false
+     },
+     "long": false
+    }
+   ],
+   "2330": [
+    {
+     "asset": "2330",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 2295.0,
+     "macd_exit": null,
+     "mkt_exit": {
+      "date": "2026-11-11",
+      "price": 2395.0,
+      "ret": 0.043573
+     },
+     "hit_date": "2026-11-11",
+     "live": false,
+     "open": true,
+     "now_price": 2010.0,
+     "now_ret": -0.121277,
+     "days": 28,
+     "macd": {
+      "hist": [
+       1.338641,
+       -1.893302,
+       -9.867284
+      ],
+      "shrink": 0,
+      "sold": false
+     },
+     "mkt": {
+      "index": 36814.39,
+      "ma": 39424.294,
+      "reached": true,
+      "sold": true
+     },
+     "long": false
+    }
+   ],
+   "2317": [
+    {
+     "asset": "2317",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 245.5,
+     "macd_exit": null,
+     "mkt_exit": null,
+     "hit_date": null,
+     "live": false,
+     "open": true,
+     "now_price": 206.0,
+     "now_ret": -0.160896,
+     "days": 28,
+     "macd": {
+      "hist": [
+       0.456568,
+       0.187864,
+       -0.388671
+      ],
+      "shrink": 2,
+      "sold": false
+     },
+     "mkt": {
+      "index": 36814.39,
+      "ma": 39424.294,
+      "reached": false,
+      "sold": false
+     },
+     "long": false
+    }
+   ],
+   "2454": [
+    {
+     "asset": "2454",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 3675.0,
+     "macd_exit": null,
+     "mkt_exit": {
+      "date": "2026-11-10",
+      "price": 3830.0,
+      "ret": 0.042177
+     },
+     "hit_date": "2026-11-10",
+     "live": false,
+     "open": true,
+     "now_price": 3485.0,
+     "now_ret": -0.051701,
+     "days": 28,
+     "macd": {
+      "hist": [
+       3.634743,
+       6.023312,
+       -11.975991
+      ],
+      "shrink": 1,
+      "sold": false
+     },
+     "mkt": {
+      "index": 36814.39,
+      "ma": 39424.294,
+      "reached": true,
+      "sold": true
+     },
+     "long": false
+    }
+   ],
+   "1717": [
+    {
+     "asset": "1717",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 62.3,
+     "macd_exit": null,
+     "mkt_exit": null,
+     "hit_date": null,
+     "live": false,
+     "open": true,
+     "now_price": 48.5,
+     "now_ret": -0.221509,
+     "days": 28,
+     "macd": {
+      "hist": [
+       0.335189,
+       0.362791,
+       0.147493
+      ],
+      "shrink": 1,
+      "sold": false
+     },
+     "mkt": {
+      "index": 36814.39,
+      "ma": 39424.294,
       "reached": false,
       "sold": false
      },
