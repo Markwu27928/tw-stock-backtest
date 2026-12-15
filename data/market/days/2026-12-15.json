@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-15",
+ "preopen": {
+  "status": "ok",
+  "made_at": "08:21",
+  "method": "night",
+  "method_name": "照期貨夜盤方向",
+  "pred_up": false,
+  "prob_up": 0.402321,
+  "prob_kind": "history",
+  "prob_n": 517,
+  "bucket": "大於 1%",
+  "bucket_feat": "night_ret",
+  "bucket_value": -0.011763,
+  "bucket_acc": 0.676512,
+  "bucket_n": 711,
+  "inputs": {
+   "night_ret": -0.011763,
+   "spx": -0.011547,
+   "sox": -0.030733,
+   "tsm": -0.023476
+  },
+  "stats": {
+   "up": {
+    "acc": 0.556305,
+    "n": 1927,
+    "acc_250": 0.556
+   },
+   "night": {
+    "acc": 0.714063,
+    "n": 1927,
+    "acc_250": 0.748
+   },
+   "logit": {
+    "acc": 0.713025,
+    "n": 1927,
+    "acc_250": 0.768
+   }
+  },
+  "night_alignment": 0
+ }
+}
