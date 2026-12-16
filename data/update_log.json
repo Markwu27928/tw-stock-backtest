@@ -1,14 +1,14 @@
 {
- "run_at": "2026-12-15T19:02+08:00",
+ "run_at": "2026-12-17T03:31+08:00",
  "log": [
-  "除權息 2026：1477 筆",
+  "除權息 2026：1512 筆",
   "每日行情新增 1 天、法人新增 1 天"
  ],
  "new_price_days": 1,
  "new_t86_days": 1,
  "stopped_early": false,
  "warnings": [],
- "contiguous_until": "2026-12-15",
- "days_done": 3117,
- "days_total": 3117
+ "contiguous_until": "2026-12-16",
+ "days_done": 3118,
+ "days_total": 3118
 }
