@@ -121,9 +121,16 @@ def _prob_detail(p: dict) -> str:
 
 
 # ---------------------------------------------------------------- 各區塊
+def _late(p: dict) -> str:
+    return (f"<p class='note'>排程延遲到 {html.escape(str(p.get('made_at')))} 才執行，已超過 {html.escape(str(p.get('limit')))}，"
+            "為了不用到之後的行情，今天不產生這項預測。</p>")
+
+
 def _preopen_html(p: dict, meta: dict) -> str:
     if not p:
         return "<p class='note'>尚未產生（每個交易日約 08:20）。</p>"
+    if p.get("status") == "late":
+        return _late(p)
     if p.get("status") == "no_model":
         return "<p class='note'>預測模型的歷史資料還在建立中，今天沒有開盤前預測。</p>"
     if p.get("status") != "ok":
@@ -143,6 +150,8 @@ def _preopen_html(p: dict, meta: dict) -> str:
 def _intraday_html(p: dict) -> str:
     if not p:
         return "<p class='note'>尚未產生（每個交易日約 09:40）。</p>"
+    if p.get("status") == "late":
+        return _late(p)
     if p.get("status") == "no_model":
         return "<p class='note'>預測模型的歷史資料還在建立中，今天沒有盤中預測。</p>"
     if p.get("status") != "ok":
@@ -336,6 +345,8 @@ def _rule_html(day: dict) -> str:
     r = day.get("rule") or day.get("midday") or {}
     if not r:
         return "<p class='note'>尚未產生（每個交易日約 12:40，收盤後再確認）。</p>"
+    if r.get("status") == "late":
+        return _late(r) + "<p class='note'>收盤後會正式確認。</p>"
     if r.get("status") == "closed":
         return "<p class='note'>今天休市。</p>"
     when = "收盤確認" if r.get("final") else f"{r.get('made_at')} 盤中暫定，收盤後會再確認"
@@ -395,6 +406,51 @@ def rule_sold_today(r: dict, today: str) -> list[str]:
 
 
 # ---------------------------------------------------------------- 今日重點
+def _ev_res(r: dict | None) -> str:
+    if not r:
+        return "待揭曉"
+    return (f"{r['date'][5:]} 收 {_n(r['close'], 0)}・預測值{'達標 ✓' if r['mid_hit'] else '未達標 ✗'}・"
+            f"保守目標{'達標 ✓' if r['safe_hit'] else '未達標 ✗'}")
+
+
+def _evening_html(days: list[dict]) -> str:
+    from . import evening as EV
+    evs = [d for d in days if (d.get("evening") or {}).get("status") == "ok"]
+    if not evs:
+        return "<p class='note'>尚未產生（每個交易日 18:00）。</p>"
+    last = evs[-1]
+    ev = last["evening"]
+    parts = [f"<p class='sub'>{last['date']} 收盤 {_n(ev['base'], 0)} 為基準・{ev['made_at']} 產生{_rerun(ev)}</p>"]
+    for k, fc in ev["f"].items():
+        bt = (ev.get("bt") or {}).get(k) or {}
+        lv = EV.live_stats(days, int(k))
+        live = (f"上線 {lv['n']} 次：預測值達標 {_pct(lv['mid_rate'], 0)}、保守目標達標 {_pct(lv['safe_rate'], 0)}"
+                if lv["n"] else "上線後尚無揭曉紀錄")
+        parts.append(
+            f"<div class='lot'><div class='h'>{k} 個交易日後（預計 {fc['target'][5:]}，遇休市順延）</div>"
+            f"<p class='big'>{_n(fc['mid'], 0)}</p>"
+            f"<p class='sub'>預測值：當天收盤 ≥ {_n(fc['mid'], 0)} 即達標（{_pct(fc['mid'] / fc['base'] - 1, 2, True)}；"
+            f"回測達標 {_pct(bt.get('mid_rate'), 0)}）<br>"
+            f"保守目標：≥ {_n(fc['safe'], 0)}（{_pct(fc['safe'] / fc['base'] - 1, 2, True)}；回測達標 {_pct(bt.get('safe_rate'), 0)}）<br>"
+            f"80% 區間 {_n(fc['lo'], 0)}～{_n(fc['hi'], 0)}（回測涵蓋 {_pct(bt.get('in_range'), 0)}）</p>"
+            f"<p class='sub'>結果：{_ev_res(fc.get('result'))}・{live}</p></div>")
+    rows = []
+    for d in reversed(evs[-15:]):
+        fc = d["evening"]["f"].get("2")
+        if not fc:
+            continue
+        r = fc.get("result")
+        rows.append(f"<tr><td>{d['date'][5:]}</td><td>{_n(fc['mid'], 0)}</td><td>{_n(fc['safe'], 0)}</td>"
+                    f"<td>{_n(r['close'], 0) if r else '—'}</td>"
+                    f"<td>{('✓' if r['mid_hit'] else '✗') + ' / ' + ('✓' if r['safe_hit'] else '✗') if r else '待揭曉'}</td></tr>")
+    parts.append("<details><summary>兩天後預測紀錄</summary><div class='scroll'><table>"
+                 "<tr><th>預測日</th><th>預測值</th><th>保守</th><th>實際</th><th>達標</th></tr>"
+                 + "".join(rows) + "</table></div></details>")
+    parts.append("<p class='note'>方法：以最近 20 天波動推估 h 個交易日後的收盤分布；預測值取中位數（約一半機會達標），"
+                 "保守目標約 8 成機會達標。驗證顯示 18:00 能取得的資料都猜不贏「一律猜漲」，所以這裡只給點位與區間，不判斷漲跌方向。</p>")
+    return "".join(parts)
+
+
 def _summary_html(day: dict) -> str:
     p, i, c = day.get("preopen") or {}, day.get("intraday") or {}, day.get("close") or {}
     r = day.get("rule") or day.get("midday") or {}
@@ -408,7 +464,7 @@ def _summary_html(day: dict) -> str:
         li.append(f"<b class='k'>08:20</b>{_arrow(p['pred_up'])}・{_conf(p)}・{_hit(p)}")
     if i.get("status") == "ok":
         li.append(f"<b class='k'>09:40</b>{_arrow(i['pred_up'])}・預估 {_n(i['close_mid'], 0)}・{_hit(i)}")
-    if r and r.get("status") != "closed":
+    if r and r.get("status") not in ("closed", "late"):
         sig = "<span class='warn'>⚠️ 出現買進訊號</span>" if r.get("new") else "無買進訊號"
         sold = rule_sold_today(r, day.get("date", ""))
         li.append(f"<b class='k'>規則</b>{sig}" + (f"・<span class='warn'>今天賣出：{'、'.join(sold)}</span>" if sold else "・無賣出"))
@@ -419,6 +475,10 @@ def _summary_html(day: dict) -> str:
         a = f["amount"]
         li.append(f"<b class='k'>法人</b>外資 <span class='{_sign_cls(a.get('foreign'))}'>{(a.get('foreign') or 0) / 1e8:+,.0f} 億</span>・"
                   f"投信 <span class='{_sign_cls(a.get('trust'))}'>{(a.get('trust') or 0) / 1e8:+,.0f} 億</span>")
+    ev = day.get("evening") or {}
+    f2 = (ev.get("f") or {}).get("2")
+    if ev.get("status") == "ok" and f2:
+        li.append(f"<b class='k'>18:00</b>兩天後（{f2['target'][5:]}）預測 {_n(f2['mid'], 0)}・保守 {_n(f2['safe'], 0)}")
     if not li:
         return "<p class='note'>今天的資料尚未產生。</p>"
     return "<ul class='pt'>" + "".join(f"<li>{x}</li>" for x in li) + "</ul>"
@@ -461,6 +521,7 @@ def render() -> str:
 <section class="card"><h2>收盤整理（13:45）</h2>{_close_html(today.get('close') or {})}</section>
 <section class="card"><h2>技術面看法（收盤後）</h2>{_maview_html(days, today)}</section>
 <section class="card"><h2>三大法人（17:20）</h2>{_flows_html(today.get('flows') or {})}</section>
+<section class="card"><h2>兩天後與 7 天後預測（18:00）</h2>{_evening_html(days)}</section>
 <details class="card"><summary><h2 style="display:inline">預測紀錄</h2></summary>{rec_html}{_history_html(days)}</details>
 <p class="note">預測只看大盤（加權指數）收盤相對前一日漲或跌，僅供研究，不構成投資建議。</p>
 </main></div></body></html>"""

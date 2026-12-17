@@ -230,6 +230,26 @@ def test_probability_uses_same_magnitude_bucket():
     assert big["bucket_acc"] > small["bucket_acc"]          # 幅度大時命中率較高
 
 
+def test_late_backup_run_does_not_make_fake_forecast(mkt_env, monkeypatch):
+    """GitHub 備援排程延遲到收盤後才跑時，不可用收盤行情產生「09:40 預測」。"""
+    today = (pd.Timestamp(mkt_env["date"].iloc[-1]) + pd.offsets.BDay(1)).date()
+    q = {"t00": {"name": "加權", "price": 10100.0, "prev": 10000.0, "open": 10050.0, "high": 10120.0,
+                 "low": 10030.0, "date": today.strftime("%Y%m%d"), "time": "13:33:00"}}
+    monkeypatch.setattr(S, "fetch_mis", lambda codes: q)
+    monkeypatch.setenv("BT_FAKE_NOW", today.isoformat() + "T15:45")
+    market.task_intraday()
+    market.task_preopen()
+    market.task_midday()
+    rec = market.load_day(today.isoformat())
+    for k in ("intraday", "preopen", "midday"):
+        assert rec[k]["status"] == "late" and "pred_up" not in rec[k]
+    html = today_page.render()
+    assert "已超過 10:30" in html and "NaN" not in html
+    # 之後準時重跑（或手動 force）仍可產生
+    market.task_intraday(force=True)
+    assert market.load_day(today.isoformat())["intraday"]["status"] == "ok"
+
+
 def test_missing_feature_days_are_not_counted():
     """訊號欄位缺值的日子（早年沒有夜盤）不可被當成「大於 1%」或「跌」算進歷史比例。"""
     ds = M.intraday_dataset(_fake_intraday(1500))

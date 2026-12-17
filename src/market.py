@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from . import config, live_log, ma_view, mkt_models as M, mkt_sources as S, notify, rule_rebound as RR, sources, store
+from . import config, evening as EV, live_log, ma_view, mkt_models as M, mkt_sources as S, notify, rule_rebound as RR, sources, store
 from .sources import FetchError
 
 TPE = ZoneInfo("Asia/Taipei")
@@ -249,6 +249,19 @@ def put(rec: dict, key: str, new: dict) -> None:
 
 
 # ---------------------------------------------------------------- 任務
+# 太晚才執行（例如 GitHub 備援排程延遲數小時）就不做，避免用到之後才知道的行情、產生假的「預測」
+LATE = {"preopen": "09:00", "intraday": "10:30", "midday": "13:25"}
+
+
+def too_late(rec: dict, key: str, t: datetime, force: bool) -> bool:
+    if force or t.strftime("%H:%M") <= LATE[key]:
+        return False
+    print(f"已超過 {LATE[key]}，{key} 不再執行")
+    put(rec, key, {"status": "late", "made_at": t.strftime("%H:%M"), "limit": LATE[key]})
+    save_day(rec)
+    return True
+
+
 def task_preopen(force=False) -> None:
     t = now()
     today = t.date()
@@ -258,6 +271,8 @@ def task_preopen(force=False) -> None:
         return
     if today.weekday() >= 5:
         print("週末不開盤")
+        return
+    if too_late(rec, "preopen", t, force):
         return
     update_taifex(today - timedelta(days=12), today)
     try:
@@ -306,6 +321,8 @@ def task_intraday(force=False) -> None:
         return
     if today.weekday() >= 5:
         print("週末不開盤")
+        return
+    if too_late(rec, "intraday", t, force):
         return
     q = S.fetch_mis(["t00"]).get("t00")
     if not q or q["date"] != today.strftime("%Y%m%d"):
@@ -517,6 +534,8 @@ def task_midday(force=False) -> None:
     if today.weekday() >= 5:
         print("週末不開盤")
         return
+    if too_late(rec, "midday", t, force):
+        return
     q = S.fetch_mis(["t00"] + RR.ASSETS)
     if not q.get("t00") or q["t00"]["date"] != today.strftime("%Y%m%d"):
         print("今天沒有盤中資料，可能休市")
@@ -567,6 +586,69 @@ def task_flows(force=False) -> None:
         warn(f"技術面看法更新失敗：{type(e).__name__}: {e}")
     save_day(rec)
     print(json.dumps(_clean(out), ensure_ascii=False)[:1500])
+
+
+def index_closes(today: date, rec: dict) -> pd.Series:
+    """加權指數收盤歷史；今天的每 5 秒指數還沒進檔時，用收盤整理的指數補上。"""
+    intr = _csv("intraday.csv")
+    c = pd.Series(intr["close"].values, index=intr["date"].values, dtype=float) if len(intr) else pd.Series(dtype=float)
+    cl = rec.get("close") or {}
+    if today.isoformat() not in c.index and cl.get("status") == "ok":
+        c.loc[today.isoformat()] = float(cl["index"])
+    return c.sort_index()
+
+
+def settle_evening(c: pd.Series, today: date) -> list[str]:
+    """把過去 18:00 預測中、答案已揭曉的那幾期對答案，寫回各自那一天的紀錄。"""
+    done = []
+    for f in sorted((mdir() / "days").glob("*.json")):
+        if f.stem >= today.isoformat() or f.stem < (today - timedelta(days=40)).isoformat():
+            continue
+        r = load_day(f.stem)
+        ev = r.get("evening") or {}
+        changed = False
+        for k, fc in (ev.get("f") or {}).items():
+            if fc.get("result"):
+                continue
+            res = EV.settle(dict(fc, base_date=ev["base_date"]), c)
+            if res:
+                fc["result"] = res
+                changed = True
+                done.append(f"{f.stem}+{k}")
+        if changed:
+            save_day(r)
+    return done
+
+
+def task_evening(force=False) -> None:
+    t = now()
+    today = t.date()
+    rec = load_day(today.isoformat())
+    if (rec.get("evening") or {}).get("status") == "ok" and not force:
+        print("今天的 18:00 預測已完成，略過")
+        return
+    if not (rec.get("close") or {}).get("status") == "ok":
+        print("今天沒有收盤整理（可能休市），略過")
+        return
+    try:
+        update_intraday([today])
+    except FetchError as e:
+        print("MI_5MINS_INDEX", e)
+    c = index_closes(today, rec)
+    print("對答案：", settle_evening(c, today))
+    rec = load_day(today.isoformat())
+    out = {"status": "ok", "made_at": t.strftime("%H:%M"), "base_date": today.isoformat(),
+           "base": float(c.loc[today.isoformat()]), "f": {}, "bt": {}}
+    for h in EV.HORIZONS:
+        fc = EV.forecast(c, h)
+        if fc:
+            out["f"][str(h)] = {**fc, "target": EV.target_date(today.isoformat(), h)}
+            out["bt"][str(h)] = EV.backtest(c, h)
+    if not out["f"]:
+        out = {"status": "no_model", "made_at": t.strftime("%H:%M")}
+    put(rec, "evening", out)
+    save_day(rec)
+    print(json.dumps(_clean(rec["evening"]), ensure_ascii=False)[:1500])
 
 
 def previous_day(today: str) -> dict | None:
@@ -684,7 +766,7 @@ def task_backfill(minutes: float) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("task", choices=["preopen", "intraday", "midday", "close", "flows", "backfill", "render", "probe", "mailtest", "maview"])
+    ap.add_argument("task", choices=["preopen", "intraday", "midday", "close", "flows", "backfill", "render", "probe", "mailtest", "maview", "evening"])
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--minutes", type=float, default=300)
     a = ap.parse_args()
@@ -700,7 +782,7 @@ def main() -> int:
             task_maview()
         elif a.task != "render":
             {"preopen": task_preopen, "intraday": task_intraday, "midday": task_midday, "close": task_close,
-             "flows": task_flows}[a.task](force=a.force)
+             "flows": task_flows, "evening": task_evening}[a.task](force=a.force)
             if a.task in ("preopen", "intraday", "midday", "close"):
                 mail_task(a.task)
     finally:
