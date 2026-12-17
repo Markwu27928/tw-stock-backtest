@@ -230,6 +230,20 @@ def test_probability_uses_same_magnitude_bucket():
     assert big["bucket_acc"] > small["bucket_acc"]          # 幅度大時命中率較高
 
 
+def test_missing_feature_days_are_not_counted():
+    """訊號欄位缺值的日子（早年沒有夜盤）不可被當成「大於 1%」或「跌」算進歷史比例。"""
+    ds = M.intraday_dataset(_fake_intraday(1500))
+    clean = market._prob_for("sign_at", ds, M.INTRA_FEATS, {"r_at": 0.02, "gap": 0, "mom": 0, "rng": 0.02}, M.INTRA_RULES)
+    dirty = ds.copy()
+    dirty.iloc[:300, dirty.columns.get_loc("r_at")] = np.nan
+    pr = market._prob_for("sign_at", dirty, M.INTRA_FEATS, {"r_at": 0.02, "gap": 0, "mom": 0, "rng": 0.02}, M.INTRA_RULES)
+    kept = dirty.dropna(subset=["y", "r_at"])
+    big = kept[kept["r_at"].abs() >= 0.01]
+    assert pr["bucket_n"] == len(big)
+    assert pr["bucket_acc"] == pytest.approx(((big["r_at"] > 0).astype(int) == big["y"]).mean())
+    assert pr["bucket_n"] < clean["bucket_n"]
+
+
 def test_rerun_keeps_original_time():
     rec = {}
     market.put(rec, "close", {"status": "ok", "made_at": "13:47", "index": 1})

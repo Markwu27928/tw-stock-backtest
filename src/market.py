@@ -208,13 +208,15 @@ def _prob_for(method: str, ds: pd.DataFrame, feats: list[str], x: dict, rules: d
         p = float(m.predict_proba(np.array([[x[f] for f in feats]]) * 100)[0, 1])
         return {"pred_up": p > 0.5, "prob_up": p, "prob_kind": "model", "prob_n": int(len(tr))}
     today_sig = float(rules[method](pd.DataFrame([x])).iloc[0])
-    hist = ds.dropna(subset=["y"])
+    # 訊號所需的欄位缺值的日子（例如 2017 年以前沒有夜盤）不能算進歷史比例，
+    # 否則 NaN 會被當成「跌」並被歸到「大於 1%」那一級，拉低命中率
+    f = MAG_FEAT.get(method)
+    hist = ds.dropna(subset=["y"] + ([f] if f and f in ds else []))
     sig = rules[method](hist)
     same = hist[sig == today_sig]
     out = {"pred_up": today_sig > 0.5, "prob_up": float(same["y"].mean()) if len(same) else None,
            "prob_kind": "history", "prob_n": int(len(same))}
     # 依幅度分組：小幅度時方向很難判斷，要顯示同幅度的歷史命中率，避免給人錯誤的信心
-    f = MAG_FEAT.get(method)
     if f and f in hist and np.isfinite(x.get(f, np.nan)):
         b = _bucket(abs(x[f]))
         mag = hist[f].abs().map(_bucket)
