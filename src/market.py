@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from . import config, evening as EV, live_log, ma_view, mkt_models as M, mkt_sources as S, notify, rule_rebound as RR, sources, store
+from . import alert as AL, config, evening as EV, live_log, ma_view, mkt_models as M, mkt_sources as S, notify, rule_rebound as RR, sources, store
 from .sources import FetchError
 
 TPE = ZoneInfo("Asia/Taipei")
@@ -474,6 +474,12 @@ def task_close(force=False, wait_min: float = 25) -> None:
         rule_close(rec, q["price"], close_map)
     except Exception as e:  # noqa: BLE001  規則失敗不影響收盤整理
         warn(f"超跌反彈規則收盤確認失敗：{e}")
+    try:
+        v = AL.view(index_closes(today, rec), today.isoformat())
+        if v:
+            rec["alert"] = v
+    except Exception as e:  # noqa: BLE001  警戒失敗不影響收盤整理
+        warn(f"支撐／壓力警戒產生失敗：{type(e).__name__}: {e}")
     save_day(rec)
     # 今天的每 5 秒指數（明天的模型會用到）；還沒公布就交給下一次 catch_up
     try:

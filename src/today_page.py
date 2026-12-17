@@ -451,6 +451,49 @@ def _evening_html(days: list[dict]) -> str:
     return "".join(parts)
 
 
+def _rate(x) -> str:
+    return "—" if x is None else f"{x * 100:.0f}%"
+
+
+def _alert_line(a: dict) -> str:
+    """今日重點／通知用的一行。"""
+    lv, st = a["levels"], a["stats"]
+    if a.get("danger"):
+        k = "s120" if lv["s120"]["broke"] else "s60"
+        return (f"<span class='warn'>⚠️ 收盤跌破{lv[k]['name']}（{_n(lv[k]['prior'], 0)}），進入高波動區："
+                f"10 天內再跌 5% 機率約 {_rate(st[k]['crash'])}，急彈 5% 機率約 {_rate(st[k]['boom'])}</span>")
+    if a.get("breakout"):
+        k = "r60" if lv["r60"]["broke"] else "r20"
+        return (f"收盤突破{lv[k]['name']}（{_n(lv[k]['prior'], 0)}）：崩跌風險降到約 {_rate(st[k]['crash'])}，"
+                f"偏多但不代表暴漲（暴漲機率約 {_rate(st[k]['boom'])}）")
+    s, r = lv["s60"], lv["r20"]
+    zone = "・<span class='warn'>近 10 天內曾跌破支撐，仍屬高波動區</span>" if a.get("zone") else ""
+    return (f"支撐 {_n(s['next'], 0)}（{_pct(s['dist'], 1, True)}）・壓力 {_n(r['next'], 0)}（{_pct(r['dist'], 1, True)}）{zone}")
+
+
+def _alert_html(days: list[dict]) -> str:
+    al = [d["alert"] for d in days if d.get("alert")]
+    if not al:
+        return "<p class='note'>尚未產生（每個交易日收盤整理時）。</p>"
+    a = al[-1]
+    lv, st = a["levels"], a["stats"]
+    b = st["base"]
+    rows = []
+    for k in ("s60", "s120", "r20", "r60"):
+        x, s = lv[k], st[k]
+        kind = "支撐" if x["side"] < 0 else "壓力"
+        state = ("<span class='warn'>今天跌破</span>" if x["broke"] and x["side"] < 0
+                 else "<span class='up'>今天突破</span>" if x["broke"] else "")
+        rows.append(f"<tr><td>{kind}・{x['name']}<br><span class='note'>{x['next_date'][5:]}・過去 {s['n']} 次</span></td>"
+                    f"<td>{_n(x['next'], 0)}<br><span class='{_sign_cls(x['dist'])}'>{_pct(x['dist'], 1, True)}</span> {state}</td>"
+                    f"<td>{_rate(s['crash'])}</td><td>{_rate(s['boom'])}</td></tr>")
+    return (f"<p class='sub'>{a['date']} 收盤 {_n(a['close'], 0)}：{_alert_line(a)}</p>"
+            "<div class='scroll'><table><tr><th>警戒值</th><th>點位</th><th>再跌 5%</th><th>再漲 5%</th></tr>" + "".join(rows)
+            + f"<tr><td>平常日子</td><td>—</td><td>{_rate(b['crash'])}</td><td>{_rate(b['boom'])}</td></tr></table></div>"
+            "<p class='note'>點位是明天起的警戒值（含今天收盤）。「再跌／再漲 5%」＝之後 10 個交易日內收盤曾比觸發當天低／高 5% 以上的歷史比例。以收盤價判斷：跌破前 60／120 日最低收盤、或突破前 20／60 日最高收盤。比例取 2017 年起「第一天跌破／突破」的日子，每天重算。跌破支撐代表波動放大（續跌與急彈的機率都變高），"
+            "不是一定崩盤；突破壓力代表崩跌風險降低，不是一定暴漲。樣本少，請保守看待。</p>")
+
+
 def _summary_html(day: dict) -> str:
     p, i, c = day.get("preopen") or {}, day.get("intraday") or {}, day.get("close") or {}
     r = day.get("rule") or day.get("midday") or {}
@@ -471,6 +514,8 @@ def _summary_html(day: dict) -> str:
         watch = [w for t in rule_lots(r) for w in _watch(t)]
         if watch:
             li.append(f"<b class='k'>留意</b>{'；'.join(watch)}")
+    if day.get("alert"):
+        li.append(f"<b class='k'>警戒</b>{_alert_line(day['alert'])}")
     if f.get("amount"):
         a = f["amount"]
         li.append(f"<b class='k'>法人</b>外資 <span class='{_sign_cls(a.get('foreign'))}'>{(a.get('foreign') or 0) / 1e8:+,.0f} 億</span>・"
@@ -519,6 +564,7 @@ def render() -> str:
 <section class="card"><h2>盤中收盤預測（09:40）</h2>{_intraday_html(today.get('intraday') or {})}</section>
 <section class="card"><h2>超跌反彈規則（12:40）</h2>{_rule_html(today)}</section>
 <section class="card"><h2>收盤整理（13:45）</h2>{_close_html(today.get('close') or {})}</section>
+<section class="card"><h2>支撐／壓力警戒（收盤後）</h2>{_alert_html(days)}</section>
 <section class="card"><h2>技術面看法（收盤後）</h2>{_maview_html(days, today)}</section>
 <section class="card"><h2>三大法人（17:20）</h2>{_flows_html(today.get('flows') or {})}</section>
 <section class="card"><h2>兩天後與 7 天後預測（18:00）</h2>{_evening_html(days)}</section>
