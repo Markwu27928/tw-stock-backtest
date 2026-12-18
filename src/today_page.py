@@ -40,6 +40,8 @@ h3{font-size:14px;margin:12px 0 4px;color:var(--text-secondary)}
 .lot .h{font-weight:500;font-size:14px}
 .asset .l.warn{color:var(--series-2);font-weight:600}
 tr.hl td{background:var(--grid)}
+.stk{border-top:1px solid var(--grid);padding:6px 0}.stk summary{margin:0;cursor:pointer}
+.stk .tag{font-size:12px;border:1px solid var(--grid);border-radius:8px;padding:1px 6px;margin-right:4px;color:var(--text-muted)}
 details>summary{margin-top:8px}
 """
 
@@ -539,6 +541,73 @@ def _alert_html(days: list[dict]) -> str:
             + REFS)
 
 
+def _stock_status(x: dict) -> str:
+    from .stock_alert import NAME
+    lv = x["levels"]
+    if x.get("danger"):
+        k = x["danger"][0]
+        return f"<span class='warn'>▼ 跌破{NAME[k]}（{_n(lv[k]['prior'], 2)}）</span>"
+    if x.get("breakout"):
+        k = x["breakout"][0]
+        return f"<span class='up'>▲ 突破{NAME[k]}（{_n(lv[k]['prior'], 2)}）</span>"
+    return ""
+
+
+def _stock_alert_line(sa: dict) -> str:
+    hits = [f"{x['code']} {html.escape(x.get('name', ''))} {_stock_status(x)}" for x in sa["stocks"]
+            if x.get("status") == "ok" and (x.get("danger") or x.get("breakout"))]
+    return "；".join(hits)
+
+
+def _stock_alert_html(days: list[dict]) -> str:
+    from . import stock_alert as SA
+    al = [d["stock_alert"] for d in days if d.get("stock_alert")]
+    if not al:
+        return "<p class='note'>尚未產生（每個交易日收盤整理時）。</p>"
+    sa = al[-1]
+    sp = SA.load_sparks()
+    svg = sp.get("svg", {}) if sp.get("date") == sa["date"] else {}
+    st = sa["stats"]
+    ok = [x for x in sa["stocks"] if x.get("status") == "ok"]
+
+    def near(x):
+        d = [abs(v["dist"]) for k, v in x["levels"].items() if k in ("s60", "r20")]
+        return min(d) if d else 9
+
+    ok.sort(key=lambda x: (0 if x.get("danger") else 1 if x.get("breakout") else 2, near(x)))
+    items = []
+    for x in ok:
+        lv = x["levels"]
+        s60, r20 = lv.get("s60"), lv.get("r20")
+        lvl = "・".join(t for t in (
+            f"支撐 {_n(s60['next'], 2)}（<span class='down'>{_pct(s60['dist'], 1, True)}</span>）" if s60 else "",
+            f"壓力 {_n(r20['next'], 2)}（<span class='up'>{_pct(r20['dist'], 1, True)}</span>）" if r20 else "") if t)
+        flag = x.get("danger") or x.get("breakout")
+        short = ("<span class='note'>撐 " + (_pct(s60["dist"], 1, True) if s60 else "—") + "・壓 "
+                 + (_pct(r20["dist"], 1, True) if r20 else "—") + "</span>")
+        tags = "".join(f"<span class='tag'>{html.escape(t)}</span>" for t in x["tags"])
+        items.append(
+            f"<details class='stk'{' open' if flag else ''}><summary><b>{x['code']} {html.escape(x.get('name', ''))}</b> "
+            f"<span class='{_sign_cls(x['chg'])}'>{_n(x['close'], 2)} {_pct(x['chg'], 1, True)}</span> {_stock_status(x) or short}</summary>"
+            f"<p class='sub'>{lvl}</p><p class='sub'>{tags}</p>{svg.get(x['code'], '')}</details>")
+    miss = [x["code"] for x in sa["stocks"] if x.get("status") != "ok"]
+    rows = "".join(
+        f"<tr><td>{nm}</td><td>{_rate(st[k]['crash'])}</td><td>{_rate(st[k]['boom'])}</td><td>{st[k]['n']:,}</td></tr>"
+        for k, nm in (("base", "平常日子"), ("s60", "跌破 60 日低點"), ("s120", "跌破 120 日低點"),
+                      ("r20", "突破 20 日高點"), ("r60", "突破 60 日高點"), ("r240", "一年新高")))
+    hits = _stock_alert_line(sa)
+    return (f"<p class='sub'>{sa['date']} 收盤・{len(ok)} 檔・"
+            + (f"今天觸發：{hits}" if hits else "今天沒有個股跌破支撐或突破壓力") + "</p>"
+            + "".join(items)
+            + (f"<p class='note'>沒有資料：{'、'.join(miss)}</p>" if miss else "")
+            + "<div class='scroll'><table><tr><th>事件（個股合併）</th><th>再跌 10%</th><th>再漲 10%</th><th>次數</th></tr>"
+            + rows + "</table></div>"
+            "<p class='note'>以還原權息後收盤判斷（除息不會誤判成跌破）。支撐＝前 60 日最低收盤、壓力＝前 20 日最高收盤；"
+            "比例為 2017 年起每年成交值前 150 大個股合併回測，「第一天跌破／突破」後 10 個交易日內收盤曾再跌／再漲 10% 的比例，每月重算。"
+            "個股跌破支撐後再跌 10% 的機率約平常 2 倍，但 20 天後漲跌仍接近一半一半；這是風險警戒，不是買賣訊號。"
+            "追蹤名單＝超跌反彈規則標的＋方案 B 最新 10 檔＋觀察名單（data/watchlist.json，公開）。</p>")
+
+
 def _summary_html(day: dict) -> str:
     p, i, c = day.get("preopen") or {}, day.get("intraday") or {}, day.get("close") or {}
     r = day.get("rule") or day.get("midday") or {}
@@ -561,6 +630,10 @@ def _summary_html(day: dict) -> str:
             li.append(f"<b class='k'>留意</b>{'；'.join(watch)}")
     if day.get("alert"):
         li.append(f"<b class='k'>警戒</b>{_alert_line(day['alert'])}")
+    if day.get("stock_alert"):
+        h = _stock_alert_line(day["stock_alert"])
+        if h:
+            li.append(f"<b class='k'>個股</b>{h}")
     if f.get("amount"):
         a = f["amount"]
         li.append(f"<b class='k'>法人</b>外資 <span class='{_sign_cls(a.get('foreign'))}'>{(a.get('foreign') or 0) / 1e8:+,.0f} 億</span>・"
@@ -610,6 +683,7 @@ def render() -> str:
 <section class="card"><h2>超跌反彈規則（12:40）</h2>{_rule_html(today)}</section>
 <section class="card"><h2>收盤整理（13:45）</h2>{_close_html(today.get('close') or {})}</section>
 <section class="card"><h2>支撐／壓力警戒（收盤後）</h2>{_alert_html(days)}</section>
+<section class="card"><h2>個股支撐／壓力警戒（收盤後）</h2>{_stock_alert_html(days)}</section>
 <section class="card"><h2>技術面看法（收盤後）</h2>{_maview_html(days, today)}</section>
 <section class="card"><h2>三大法人（17:20）</h2>{_flows_html(today.get('flows') or {})}</section>
 <section class="card"><h2>兩天後與 7 天後預測（18:00）</h2>{_evening_html(days)}</section>

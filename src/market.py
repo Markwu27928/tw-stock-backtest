@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from . import alert as AL, config, evening as EV, live_log, ma_view, mkt_models as M, mkt_sources as S, notify, rule_rebound as RR, sources, store
+from . import alert as AL, config, stock_alert as SA, evening as EV, live_log, ma_view, mkt_models as M, mkt_sources as S, notify, rule_rebound as RR, sources, store
 from .sources import FetchError
 
 TPE = ZoneInfo("Asia/Taipei")
@@ -480,6 +480,10 @@ def task_close(force=False, wait_min: float = 25) -> None:
             rec["alert"] = v
     except Exception as e:  # noqa: BLE001  警戒失敗不影響收盤整理
         warn(f"支撐／壓力警戒產生失敗：{type(e).__name__}: {e}")
+    try:
+        refresh_stock_alert(rec, today, close_map or None, fetch_divs=True)
+    except Exception as e:  # noqa: BLE001
+        warn(f"個股支撐／壓力警戒產生失敗：{type(e).__name__}: {e}")
     save_day(rec)
     # 今天的每 5 秒指數（明天的模型會用到）；還沒公布就交給下一次 catch_up
     try:
@@ -487,6 +491,19 @@ def task_close(force=False, wait_min: float = 25) -> None:
     except FetchError as e:
         print("MI_5MINS_INDEX", e)
     print(json.dumps(_clean(c), ensure_ascii=False)[:2000])
+
+
+def refresh_stock_alert(rec: dict, today: date, close_map: dict | None = None, fetch_divs: bool = False) -> None:
+    """個股警戒；收盤時用即時收盤＋今天的除權息表，17:20 後 store 完整時再重算一次。"""
+    td = None
+    if fetch_divs:
+        try:
+            td = sources.fetch_dividends(today, today)
+        except FetchError as e:
+            print("TWT49U", e)
+    sa = SA.build(today, close_map, td)
+    if sa:
+        rec["stock_alert"] = sa
 
 
 def rule_close(rec: dict, index_close: float, close_map: dict | None) -> None:
@@ -567,6 +584,11 @@ def task_flows(force=False) -> None:
     if not (rec.get("close") or {}).get("status") == "ok":
         print("今天沒有收盤整理（可能休市），略過")
         return
+    try:                                   # 此時 store 已有今天的收盤與除權息，個股警戒用完整資料重算
+        refresh_stock_alert(rec, today)
+        save_day(rec)
+    except Exception as e:  # noqa: BLE001
+        warn(f"個股支撐／壓力警戒重算失敗：{type(e).__name__}: {e}")
     f = S.fetch_bfi82u(today)
     if not f:
         warn("三大法人買賣金額尚未公布")

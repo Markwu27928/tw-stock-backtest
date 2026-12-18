@@ -1766,5 +1766,714 @@
     }
    ]
   }
+ },
+ "stock_alert": {
+  "date": "2026-12-17",
+  "stats": {
+   "month": "2026-12",
+   "made": "2026-12-17",
+   "top_n": 150,
+   "big": 0.1,
+   "base": {
+    "n": 360150,
+    "crash": 0.111989,
+    "boom": 0.145259,
+    "up20": 0.525628
+   },
+   "s60": {
+    "n": 9037,
+    "crash": 0.19564,
+    "boom": 0.146177,
+    "up20": 0.53624
+   },
+   "s120": {
+    "n": 5403,
+    "crash": 0.221359,
+    "boom": 0.158616,
+    "up20": 0.545438
+   },
+   "r20": {
+    "n": 22692,
+    "crash": 0.098978,
+    "boom": 0.166534,
+    "up20": 0.519743
+   },
+   "r60": {
+    "n": 12898,
+    "crash": 0.110482,
+    "boom": 0.187238,
+    "up20": 0.511707
+   },
+   "r240": {
+    "n": 7416,
+    "crash": 0.124191,
+    "boom": 0.222762,
+    "up20": 0.533846
+   }
+  },
+  "stocks": [
+   {
+    "code": "0050",
+    "tags": [
+     "反彈規則"
+    ],
+    "status": "ok",
+    "close": 89.95,
+    "chg": 0.039884,
+    "name": "元大台灣50",
+    "levels": {
+     "s60": {
+      "prior": 84.45,
+      "broke": false,
+      "next": 84.45,
+      "dist": -0.061145
+     },
+     "s120": {
+      "prior": 84.45,
+      "broke": false,
+      "next": 84.45,
+      "dist": -0.061145
+     },
+     "r20": {
+      "prior": 99.2,
+      "broke": false,
+      "next": 99.2,
+      "dist": 0.102835
+     },
+     "r60": {
+      "prior": 116.5,
+      "broke": false,
+      "next": 116.5,
+      "dist": 0.295164
+     },
+     "r240": {
+      "prior": 116.5,
+      "broke": false,
+      "next": 116.5,
+      "dist": 0.295164
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "2330",
+    "tags": [
+     "反彈規則"
+    ],
+    "status": "ok",
+    "close": 2090.0,
+    "chg": 0.034653,
+    "name": "台積電",
+    "levels": {
+     "s60": {
+      "prior": 1993.386792,
+      "broke": false,
+      "next": 1993.386792,
+      "dist": -0.046226
+     },
+     "s120": {
+      "prior": 1993.386792,
+      "broke": false,
+      "next": 1993.386792,
+      "dist": -0.046226
+     },
+     "r20": {
+      "prior": 2307.345212,
+      "broke": false,
+      "next": 2307.345212,
+      "dist": 0.103993
+     },
+     "r60": {
+      "prior": 2576.452429,
+      "broke": false,
+      "next": 2576.452429,
+      "dist": 0.232752
+     },
+     "r240": {
+      "prior": 2576.452429,
+      "broke": false,
+      "next": 2576.452429,
+      "dist": 0.232752
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "2317",
+    "tags": [
+     "反彈規則"
+    ],
+    "status": "ok",
+    "close": 216.0,
+    "chg": 0.018868,
+    "name": "鴻海",
+    "levels": {
+     "s60": {
+      "prior": 206.0,
+      "broke": false,
+      "next": 206.0,
+      "dist": -0.046296
+     },
+     "s120": {
+      "prior": 206.0,
+      "broke": false,
+      "next": 206.0,
+      "dist": -0.046296
+     },
+     "r20": {
+      "prior": 228.0,
+      "broke": false,
+      "next": 228.0,
+      "dist": 0.055556
+     },
+     "r60": {
+      "prior": 256.0,
+      "broke": false,
+      "next": 256.0,
+      "dist": 0.185185
+     },
+     "r240": {
+      "prior": 300.053952,
+      "broke": false,
+      "next": 300.053952,
+      "dist": 0.389139
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "2454",
+    "tags": [
+     "反彈規則"
+    ],
+    "status": "ok",
+    "close": 3610.0,
+    "chg": 0.02849,
+    "name": "聯發科",
+    "levels": {
+     "s60": {
+      "prior": 3350.0,
+      "broke": false,
+      "next": 3350.0,
+      "dist": -0.072022
+     },
+     "s120": {
+      "prior": 3150.0,
+      "broke": false,
+      "next": 3150.0,
+      "dist": -0.127424
+     },
+     "r20": {
+      "prior": 4160.0,
+      "broke": false,
+      "next": 4160.0,
+      "dist": 0.152355
+     },
+     "r60": {
+      "prior": 5285.0,
+      "broke": false,
+      "next": 5285.0,
+      "dist": 0.463989
+     },
+     "r240": {
+      "prior": 5285.0,
+      "broke": false,
+      "next": 5285.0,
+      "dist": 0.463989
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "1717",
+    "tags": [
+     "反彈規則"
+    ],
+    "status": "ok",
+    "close": 49.1,
+    "chg": 0.035865,
+    "name": "長興",
+    "levels": {
+     "s60": {
+      "prior": 45.95,
+      "broke": false,
+      "next": 45.95,
+      "dist": -0.064155
+     },
+     "s120": {
+      "prior": 45.95,
+      "broke": false,
+      "next": 45.95,
+      "dist": -0.064155
+     },
+     "r20": {
+      "prior": 56.6,
+      "broke": false,
+      "next": 56.6,
+      "dist": 0.152749
+     },
+     "r60": {
+      "prior": 75.6,
+      "broke": false,
+      "next": 75.6,
+      "dist": 0.539715
+     },
+     "r240": {
+      "prior": 85.4,
+      "broke": false,
+      "next": 85.4,
+      "dist": 0.739308
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "4770",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 243.0,
+    "chg": 0.042918,
+    "name": "上品",
+    "levels": {
+     "s60": {
+      "prior": 225.0,
+      "broke": false,
+      "next": 225.0,
+      "dist": -0.074074
+     },
+     "s120": {
+      "prior": 206.0,
+      "broke": false,
+      "next": 206.0,
+      "dist": -0.152263
+     },
+     "r20": {
+      "prior": 259.0,
+      "broke": false,
+      "next": 259.0,
+      "dist": 0.065844
+     },
+     "r60": {
+      "prior": 313.5,
+      "broke": false,
+      "next": 313.5,
+      "dist": 0.290123
+     },
+     "r240": {
+      "prior": 313.5,
+      "broke": false,
+      "next": 313.5,
+      "dist": 0.290123
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "6672",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 377.0,
+    "chg": 0.099125,
+    "name": "騰輝電子-KY",
+    "levels": {
+     "s60": {
+      "prior": 293.5,
+      "broke": false,
+      "next": 302.0,
+      "dist": -0.198939
+     },
+     "s120": {
+      "prior": 181.0,
+      "broke": false,
+      "next": 181.0,
+      "dist": -0.519894
+     },
+     "r20": {
+      "prior": 463.5,
+      "broke": false,
+      "next": 463.5,
+      "dist": 0.229443
+     },
+     "r60": {
+      "prior": 627.0,
+      "broke": false,
+      "next": 627.0,
+      "dist": 0.66313
+     },
+     "r240": {
+      "prior": 627.0,
+      "broke": false,
+      "next": 627.0,
+      "dist": 0.66313
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "3653",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 5505.0,
+    "chg": 0.0999,
+    "name": "健策",
+    "levels": {
+     "s60": {
+      "prior": 3685.0,
+      "broke": false,
+      "next": 3685.0,
+      "dist": -0.330609
+     },
+     "s120": {
+      "prior": 3051.047983,
+      "broke": false,
+      "next": 3051.047983,
+      "dist": -0.445768
+     },
+     "r20": {
+      "prior": 5415.0,
+      "broke": true,
+      "next": 5505.0,
+      "dist": 0.0
+     },
+     "r60": {
+      "prior": 7205.0,
+      "broke": false,
+      "next": 7205.0,
+      "dist": 0.30881
+     },
+     "r240": {
+      "prior": 7205.0,
+      "broke": false,
+      "next": 7205.0,
+      "dist": 0.30881
+     }
+    },
+    "danger": [],
+    "breakout": [
+     "r20"
+    ]
+   },
+   {
+    "code": "3044",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 534.0,
+    "chg": 0.078788,
+    "name": "健鼎",
+    "levels": {
+     "s60": {
+      "prior": 402.5,
+      "broke": false,
+      "next": 402.5,
+      "dist": -0.246255
+     },
+     "s120": {
+      "prior": 339.5,
+      "broke": false,
+      "next": 339.5,
+      "dist": -0.364232
+     },
+     "r20": {
+      "prior": 536.0,
+      "broke": false,
+      "next": 536.0,
+      "dist": 0.003745
+     },
+     "r60": {
+      "prior": 603.0,
+      "broke": false,
+      "next": 603.0,
+      "dist": 0.129213
+     },
+     "r240": {
+      "prior": 603.0,
+      "broke": false,
+      "next": 603.0,
+      "dist": 0.129213
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "6456",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 61.5,
+    "chg": 0.062176,
+    "name": "GIS-KY",
+    "levels": {
+     "s60": {
+      "prior": 56.0,
+      "broke": false,
+      "next": 56.0,
+      "dist": -0.089431
+     },
+     "s120": {
+      "prior": 51.2,
+      "broke": false,
+      "next": 51.2,
+      "dist": -0.16748
+     },
+     "r20": {
+      "prior": 75.2,
+      "broke": false,
+      "next": 71.8,
+      "dist": 0.16748
+     },
+     "r60": {
+      "prior": 107.5,
+      "broke": false,
+      "next": 107.5,
+      "dist": 0.747967
+     },
+     "r240": {
+      "prior": 107.5,
+      "broke": false,
+      "next": 107.5,
+      "dist": 0.747967
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "2465",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 102.5,
+    "chg": 0.096257,
+    "name": "麗臺",
+    "levels": {
+     "s60": {
+      "prior": 82.7,
+      "broke": false,
+      "next": 82.7,
+      "dist": -0.193171
+     },
+     "s120": {
+      "prior": 67.6,
+      "broke": false,
+      "next": 67.6,
+      "dist": -0.340488
+     },
+     "r20": {
+      "prior": 134.0,
+      "broke": false,
+      "next": 134.0,
+      "dist": 0.307317
+     },
+     "r60": {
+      "prior": 164.0,
+      "broke": false,
+      "next": 164.0,
+      "dist": 0.6
+     },
+     "r240": {
+      "prior": 164.0,
+      "broke": false,
+      "next": 164.0,
+      "dist": 0.6
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "8996",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 1245.0,
+    "chg": 0.096916,
+    "name": "高力",
+    "levels": {
+     "s60": {
+      "prior": 858.0,
+      "broke": false,
+      "next": 858.0,
+      "dist": -0.310843
+     },
+     "s120": {
+      "prior": 778.0,
+      "broke": false,
+      "next": 778.0,
+      "dist": -0.3751
+     },
+     "r20": {
+      "prior": 1340.0,
+      "broke": false,
+      "next": 1340.0,
+      "dist": 0.076305
+     },
+     "r60": {
+      "prior": 1720.0,
+      "broke": false,
+      "next": 1720.0,
+      "dist": 0.381526
+     },
+     "r240": {
+      "prior": 1720.0,
+      "broke": false,
+      "next": 1720.0,
+      "dist": 0.381526
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "2027",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 47.3,
+    "chg": 0.070136,
+    "name": "大成鋼",
+    "levels": {
+     "s60": {
+      "prior": 42.5,
+      "broke": false,
+      "next": 42.5,
+      "dist": -0.10148
+     },
+     "s120": {
+      "prior": 38.0,
+      "broke": false,
+      "next": 38.0,
+      "dist": -0.196617
+     },
+     "r20": {
+      "prior": 48.15,
+      "broke": false,
+      "next": 48.15,
+      "dist": 0.01797
+     },
+     "r60": {
+      "prior": 51.0,
+      "broke": false,
+      "next": 51.0,
+      "dist": 0.078224
+     },
+     "r240": {
+      "prior": 51.0,
+      "broke": false,
+      "next": 51.0,
+      "dist": 0.078224
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "4526",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 36.5,
+    "chg": 0.099398,
+    "name": "東台",
+    "levels": {
+     "s60": {
+      "prior": 31.15,
+      "broke": false,
+      "next": 31.2,
+      "dist": -0.145205
+     },
+     "s120": {
+      "prior": 25.2,
+      "broke": false,
+      "next": 25.2,
+      "dist": -0.309589
+     },
+     "r20": {
+      "prior": 43.8,
+      "broke": false,
+      "next": 43.8,
+      "dist": 0.2
+     },
+     "r60": {
+      "prior": 60.3,
+      "broke": false,
+      "next": 60.3,
+      "dist": 0.652055
+     },
+     "r240": {
+      "prior": 60.3,
+      "broke": false,
+      "next": 60.3,
+      "dist": 0.652055
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "1303",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 215.5,
+    "chg": 0.09949,
+    "name": "南亞",
+    "levels": {
+     "s60": {
+      "prior": 186.5,
+      "broke": false,
+      "next": 186.5,
+      "dist": -0.134571
+     },
+     "s120": {
+      "prior": 141.5,
+      "broke": false,
+      "next": 141.5,
+      "dist": -0.343387
+     },
+     "r20": {
+      "prior": 274.5,
+      "broke": false,
+      "next": 274.5,
+      "dist": 0.273782
+     },
+     "r60": {
+      "prior": 349.0,
+      "broke": false,
+      "next": 349.0,
+      "dist": 0.61949
+     },
+     "r240": {
+      "prior": 349.0,
+      "broke": false,
+      "next": 349.0,
+      "dist": 0.61949
+     }
+    },
+    "danger": [],
+    "breakout": []
+   }
+  ]
  }
 }
