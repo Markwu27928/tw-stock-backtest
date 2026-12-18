@@ -589,7 +589,8 @@ def _stock_alert_html(days: list[dict]) -> str:
         items.append(
             f"<details class='stk'{' open' if flag else ''}><summary><b>{x['code']} {html.escape(x.get('name', ''))}</b> "
             f"<span class='{_sign_cls(x['chg'])}'>{_n(x['close'], 2)} {_pct(x['chg'], 1, True)}</span> {_stock_status(x) or short}</summary>"
-            f"<p class='sub'>{lvl}</p><p class='sub'>{tags}</p>{svg.get(x['code'], '')}</details>")
+            f"<p class='sub'>{lvl}</p><p class='sub'>{tags}<a href='stock.html?code={x['code']}'>完整圖表 →</a></p>"
+            f"{svg.get(x['code'], '')}</details>")
     miss = [x["code"] for x in sa["stocks"] if x.get("status") != "ok"]
     rows = "".join(
         f"<tr><td>{nm}</td><td>{_rate(st[k]['crash'])}</td><td>{_rate(st[k]['boom'])}</td><td>{st[k]['n']:,}</td></tr>"
@@ -676,7 +677,7 @@ def render() -> str:
 <title>今日盤勢</title><style>{CSS}{EXTRA_CSS}</style></head>
 <body><div class="viz-root"><main>
 <h1>今日盤勢 {d}{wd}</h1>
-<div class="sub"><a href="index.html">回測報告 →</a>・<span class="up">紅＝漲</span> <span class="down">綠＝跌</span></div>
+<div class="sub"><a href="index.html">回測報告 →</a>・<a href="stock.html">個股查詢 →</a>・<span class="up">紅＝漲</span> <span class="down">綠＝跌</span></div>
 <section class="card"><h2>今日重點</h2>{_summary_html(today)}</section>
 <section class="card"><h2>開盤前預測（08:20）</h2>{_preopen_html(today.get('preopen') or {}, meta)}</section>
 <section class="card"><h2>盤中收盤預測（09:40）</h2>{_intraday_html(today.get('intraday') or {})}</section>

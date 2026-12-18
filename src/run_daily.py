@@ -9,7 +9,7 @@ import time
 
 import pandas as pd
 
-from . import backtest, config, live_log, quality, report, robustness, update_data
+from . import backtest, config, live_log, quality, report, robustness, stock_page, update_data
 from .features import build_panel
 
 
@@ -90,6 +90,10 @@ def main() -> int:
                       f"年化 {sm['cagr']:.3f} 等權重 {sm['ew_cagr']:.3f} 0050 {sm['bench_cagr']:.3f} 穩健度 {rb['verdict'][s]}")
     except RuntimeError as e:
         print("略過回測：", e)
+    try:                                  # 個股查詢頁的資料（和回測無關，失敗也不影響）
+        print("個股查詢頁：", stock_page.write())
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning title=個股查詢頁::{type(e).__name__}: {e}")
     return 0
 
 
