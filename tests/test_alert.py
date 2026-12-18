@@ -62,3 +62,21 @@ def test_close_task_writes_alert_and_page(mkt_env, monkeypatch):  # noqa: F811
     assert a["date"] == today.isoformat() and a["danger"] and a["levels"]["s60"]["broke"]
     html = today_page.render()
     assert "支撐／壓力警戒" in html and "進入高波動區" in html and "NaN" not in html and "None" not in html
+
+
+def test_bandwidth_view_and_chart():
+    rng = np.random.default_rng(2)
+    vol = np.where((np.arange(2500) // 200) % 2 == 0, 0.006, 0.02)
+    c = _series(10000 * np.cumprod(1 + rng.normal(0.0003, vol)))
+    b = A.bw_view(c)
+    assert 0 <= b["pct"] <= 1 and b["q10"] < b["median"] < b["q90"]
+    st = b["stats"]
+    assert len(st) == 5 and st[b["bucket"]]["lo"] <= b["pct"] <= st[b["bucket"]]["hi"]
+    assert st[0]["exp"] > st[-1]["exp"]                    # 帶寬窄→之後變寬；帶寬寬→之後變窄
+    bw, _ = A.bandwidth(c)
+    up = c.rolling(20).mean() + 2 * c.rolling(20).std()
+    dn = c.rolling(20).mean() - 2 * c.rolling(20).std()
+    assert bw.iloc[-1] == pytest.approx((up.iloc[-1] - dn.iloc[-1]) / c.rolling(20).mean().iloc[-1])
+    svg = A.chart_svg(c, c.index[-1])
+    assert svg.count("<svg") == 1 and "nan" not in svg.lower()
+    assert A.view(c, c.index[-1])["bw"]["value"] == pytest.approx(b["value"])

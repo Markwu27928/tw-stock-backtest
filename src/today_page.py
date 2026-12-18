@@ -39,6 +39,7 @@ h3{font-size:14px;margin:12px 0 4px;color:var(--text-secondary)}
 .lot{margin:6px 0 0 10px;padding-left:8px;border-left:3px solid var(--grid)}
 .lot .h{font-weight:500;font-size:14px}
 .asset .l.warn{color:var(--series-2);font-weight:600}
+tr.hl td{background:var(--grid)}
 details>summary{margin-top:8px}
 """
 
@@ -471,6 +472,35 @@ def _alert_line(a: dict) -> str:
     return (f"支撐 {_n(s['next'], 0)}（{_pct(s['dist'], 1, True)}）・壓力 {_n(r['next'], 0)}（{_pct(r['dist'], 1, True)}）{zone}")
 
 
+REFS = """<details><summary>原理與出處</summary><ul class='pt'>
+<li><b class='k'>布林通道與帶寬</b>John Bollinger，《Bollinger on Bollinger Bands》（2001）：通道＝20 日均線 ± 2 倍標準差；帶寬（BandWidth）＝通道寬度÷中線；「擠壓」（帶寬降到半年低點）之後常出現波動擴大。</li>
+<li><b class='k'>支撐與壓力</b>Edwards &amp; Magee，《Technical Analysis of Stock Trends》（1948）：前波低點形成支撐、高點形成壓力，跌破／突破後角色互換。</li>
+<li><b class='k'>前 N 日高低點突破</b>Richard Donchian 的通道突破法；海龜交易法以 20／55 日高點突破進場，見 Curtis Faith，《Way of the Turtle》（2007）。</li>
+<li><b class='k'>為什麼跌破後兩邊都容易大動</b>波動群聚：Mandelbrot（1963）指出大變動之後常跟著大變動；Engle（1982）以 ARCH 模型描述，2003 年獲諾貝爾經濟學獎。</li>
+<li><b class='k'>學術檢驗</b>Brock、Lakonishok、LeBaron（1992，Journal of Finance）檢驗均線與區間突破規則；Osler（2000，紐約聯準銀行）研究支撐壓力點位；Lo、Mamaysky、Wang（2000，Journal of Finance）〈Foundations of Technical Analysis〉。本頁數字以加權指數自行回測，不直接引用這些研究的結論。</li>
+</ul></details>"""
+
+
+def _bw_html(b: dict | None) -> str:
+    if not b:
+        return ""
+    st = b["stats"]
+    cur = st[b["bucket"]]
+    ex = lambda x: "—" if x["exp"] is None else f"{x['exp']:.2f} 倍"
+    rows = []
+    for i, x in enumerate(st):
+        now = i == b["bucket"]
+        rows.append(f"<tr{' class=hl' if now else ''}><td>{x['name']}{' ◀ 現在' if now else ''}</td>"
+                    f"<td>{_rate(x['crash'])}</td><td>{_rate(x['boom'])}</td><td>{ex(x)}</td></tr>")
+    rows = "".join(rows)
+    return (f"<p class='sub'><b>布林帶寬 {b['value'] * 100:.1f}%</b>（過去一年第 {b['pct'] * 100:.0f} 百分位；2017 年起全部日子的中位數 "
+            f"{b['median'] * 100:.1f}%，最窄 10% 在 {b['q10'] * 100:.1f}% 以下、最寬 10% 在 {b['q90'] * 100:.1f}% 以上）"
+            f"：屬「{cur['name']}」，歷史上之後 10 天再跌 5% 約 {_rate(cur['crash'])}、再漲 5% 約 {_rate(cur['boom'])}，"
+            f"20 天後帶寬通常變成 {ex(cur)}。</p>"
+            "<div class='scroll'><table><tr><th>帶寬位置</th><th>再跌 5%</th><th>再漲 5%</th><th>20 天後帶寬</th></tr>"
+            + rows + "</table></div>")
+
+
 def _alert_html(days: list[dict]) -> str:
     al = [d["alert"] for d in days if d.get("alert")]
     if not al:
@@ -487,11 +517,26 @@ def _alert_html(days: list[dict]) -> str:
         rows.append(f"<tr><td>{kind}・{x['name']}<br><span class='note'>{x['next_date'][5:]}・過去 {s['n']} 次</span></td>"
                     f"<td>{_n(x['next'], 0)}<br><span class='{_sign_cls(x['dist'])}'>{_pct(x['dist'], 1, True)}</span> {state}</td>"
                     f"<td>{_rate(s['crash'])}</td><td>{_rate(s['boom'])}</td></tr>")
-    return (f"<p class='sub'>{a['date']} 收盤 {_n(a['close'], 0)}：{_alert_line(a)}</p>"
+    chart = ""
+    try:
+        from . import alert as AL
+        p = config.DATA_DIR / "market" / "intraday.csv"
+        if p.exists():
+            import pandas as pd
+            df = pd.read_csv(p, dtype={"date": str})
+            idx = pd.Series(df["close"].values, index=df["date"].values, dtype=float)
+            if a["date"] not in idx.index:
+                idx.loc[a["date"]] = a["close"]
+            chart = AL.chart_svg(idx.sort_index(), a["date"])
+    except Exception:  # noqa: BLE001  圖畫不出來不影響文字
+        chart = ""
+    return (f"<p class='sub'>{a['date']} 收盤 {_n(a['close'], 0)}：{_alert_line(a)}</p>{chart}"
             "<div class='scroll'><table><tr><th>警戒值</th><th>點位</th><th>再跌 5%</th><th>再漲 5%</th></tr>" + "".join(rows)
             + f"<tr><td>平常日子</td><td>—</td><td>{_rate(b['crash'])}</td><td>{_rate(b['boom'])}</td></tr></table></div>"
-            "<p class='note'>點位是明天起的警戒值（含今天收盤）。「再跌／再漲 5%」＝之後 10 個交易日內收盤曾比觸發當天低／高 5% 以上的歷史比例。以收盤價判斷：跌破前 60／120 日最低收盤、或突破前 20／60 日最高收盤。比例取 2017 年起「第一天跌破／突破」的日子，每天重算。跌破支撐代表波動放大（續跌與急彈的機率都變高），"
-            "不是一定崩盤；突破壓力代表崩跌風險降低，不是一定暴漲。樣本少，請保守看待。</p>")
+            + _bw_html(a.get("bw"))
+            + "<p class='note'>點位是明天起的警戒值（含今天收盤）。「再跌／再漲 5%」＝之後 10 個交易日內收盤曾比觸發當天低／高 5% 以上的歷史比例。以收盤價判斷：跌破前 60／120 日最低收盤、或突破前 20／60 日最高收盤。比例取 2017 年起「第一天跌破／突破」的日子，每天重算。跌破支撐代表波動放大（續跌與急彈的機率都變高），"
+            "不是一定崩盤；突破壓力代表崩跌風險降低，不是一定暴漲。帶寬＝(上軌−下軌)÷中線，帶寬位置以過去一年的百分位分組。樣本少，請保守看待。</p>"
+            + REFS)
 
 
 def _summary_html(day: dict) -> str:
