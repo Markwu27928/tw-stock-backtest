@@ -2378,7 +2378,15 @@
     "mid": 39829.51112,
     "hi": 42283.381625,
     "up_rate": 0.562618,
-    "target": "2026-12-23"
+    "target": "2026-12-23",
+    "result": {
+     "date": "2026-12-23",
+     "close": 37271.13,
+     "mid_hit": false,
+     "safe_hit": false,
+     "in_range": true,
+     "err": -0.064233
+    }
    },
    "7": {
     "h": 7,
