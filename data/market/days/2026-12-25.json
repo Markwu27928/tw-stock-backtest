@@ -11,5 +11,8 @@
  "midday": {
   "status": "closed",
   "made_at": "12:41"
+ },
+ "close": {
+  "status": "closed"
  }
 }
