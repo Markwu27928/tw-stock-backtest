@@ -3,5 +3,9 @@
  "preopen": {
   "status": "no_data",
   "made_at": "08:21"
+ },
+ "intraday": {
+  "status": "closed",
+  "made_at": "09:41"
  }
 }
