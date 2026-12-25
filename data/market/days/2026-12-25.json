@@ -7,5 +7,9 @@
  "intraday": {
   "status": "closed",
   "made_at": "09:41"
+ },
+ "midday": {
+  "status": "closed",
+  "made_at": "12:41"
  }
 }
