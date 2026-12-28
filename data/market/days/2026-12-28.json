@@ -38,5 +38,55 @@
    }
   },
   "night_alignment": 0
+ },
+ "intraday": {
+  "status": "ok",
+  "made_at": "09:41",
+  "quote_time": "09:40:00",
+  "index": 37319.55,
+  "prev": 38040.02,
+  "open": 37965.71,
+  "method": "sign_at",
+  "method_name": "照 09:40 當下漲跌",
+  "pred_up": false,
+  "prob_up": 0.02765,
+  "prob_kind": "history",
+  "prob_n": 217,
+  "bucket": "大於 1%",
+  "bucket_feat": "r_at",
+  "bucket_value": -0.01894,
+  "bucket_acc": 0.969697,
+  "bucket_n": 528,
+  "close_mid": 37268.437925,
+  "close_lo": 36089.028525,
+  "close_hi": 38418.08441,
+  "inputs": {
+   "r_at": -0.01894,
+   "gap": -0.001953,
+   "mom": -0.01702,
+   "rng": 0.026618
+  },
+  "stats": {
+   "up": {
+    "acc": 0.556589,
+    "n": 1935,
+    "acc_250": 0.552
+   },
+   "sign_at": {
+    "acc": 0.813437,
+    "n": 1935,
+    "acc_250": 0.84
+   },
+   "logit": {
+    "acc": 0.810336,
+    "n": 1935,
+    "acc_250": 0.836
+   }
+  },
+  "close_backtest": {
+   "coverage_80": 0.812403,
+   "mae": 0.004868,
+   "n": 1935
+  }
  }
 }
