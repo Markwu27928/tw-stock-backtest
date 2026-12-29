@@ -1,7 +1,484 @@
 {
  "date": "2026-12-29",
  "close": {
-  "status": "closed"
+  "status": "ok",
+  "made_at": "13:55",
+  "index": 38774.44,
+  "prev": 37870.34,
+  "chg": 0.023874,
+  "high": 38928.34,
+  "low": 38116.57,
+  "breadth": {
+   "up": 834,
+   "down": 168,
+   "flat": 73,
+   "limit_up": 42,
+   "limit_down": 0
+  },
+  "value": 524975123574.0,
+  "top_gainers": [
+   {
+    "code": "1519",
+    "name": "華城",
+    "close": 671.0,
+    "chg": 0.1
+   },
+   {
+    "code": "2033",
+    "name": "佳大",
+    "close": 85.9,
+    "chg": 0.099872
+   },
+   {
+    "code": "6614",
+    "name": "資拓宏宇",
+    "close": 80.4,
+    "chg": 0.099863
+   },
+   {
+    "code": "3189",
+    "name": "景碩",
+    "close": 391.5,
+    "chg": 0.099719
+   },
+   {
+    "code": "2059",
+    "name": "川湖",
+    "close": 6455.0,
+    "chg": 0.099659
+   }
+  ],
+  "top_losers": [
+   {
+    "code": "1795",
+    "name": "美時",
+    "close": 159.0,
+    "chg": -0.053571
+   },
+   {
+    "code": "6472",
+    "name": "保瑞",
+    "close": 354.0,
+    "chg": -0.048387
+   },
+   {
+    "code": "3702",
+    "name": "大聯大",
+    "close": 91.7,
+    "chg": -0.037775
+   },
+   {
+    "code": "8374",
+    "name": "羅昇",
+    "close": 72.9,
+    "chg": -0.029294
+   },
+   {
+    "code": "3036",
+    "name": "文曄",
+    "close": 217.5,
+    "chg": -0.029018
+   }
+  ],
+  "top_value": [
+   {
+    "code": "2330",
+    "name": "台積電",
+    "close": 2140.0,
+    "chg": 0.009434,
+    "value": 34306610000.0
+   },
+   {
+    "code": "2454",
+    "name": "聯發科",
+    "close": 3675.0,
+    "chg": 0.057554,
+    "value": 18639000000.0
+   },
+   {
+    "code": "1303",
+    "name": "南亞",
+    "close": 190.0,
+    "chg": 0.052632,
+    "value": 12012375000.0
+   },
+   {
+    "code": "3189",
+    "name": "景碩",
+    "close": 391.5,
+    "chg": 0.099719,
+    "value": 10784489500.0
+   },
+   {
+    "code": "2464",
+    "name": "盟立",
+    "close": 201.0,
+    "chg": 0.041451,
+    "value": 10523301000.0
+   }
+  ],
+  "sectors": [
+   {
+    "name": "數位雲端",
+    "pct": 0.0783
+   },
+   {
+    "name": "電子零組件",
+    "pct": 0.0639
+   },
+   {
+    "name": "油電燃氣",
+    "pct": 0.056
+   },
+   {
+    "name": "塑膠",
+    "pct": 0.0469
+   },
+   {
+    "name": "電機機械",
+    "pct": 0.046
+   },
+   {
+    "name": "玻璃陶瓷",
+    "pct": 0.0439
+   },
+   {
+    "name": "光電",
+    "pct": 0.042
+   },
+   {
+    "name": "塑膠化工",
+    "pct": 0.0309
+   },
+   {
+    "name": "其他電子",
+    "pct": 0.0298
+   },
+   {
+    "name": "電腦及週邊設備",
+    "pct": 0.0289
+   },
+   {
+    "name": "資訊服務",
+    "pct": 0.0275
+   },
+   {
+    "name": "綠能環保",
+    "pct": 0.0259
+   },
+   {
+    "name": "通信網路",
+    "pct": 0.0257
+   },
+   {
+    "name": "機電",
+    "pct": 0.0253
+   },
+   {
+    "name": "電子工業",
+    "pct": 0.025
+   },
+   {
+    "name": "運動休閒",
+    "pct": 0.0228
+   },
+   {
+    "name": "電器電纜",
+    "pct": 0.0205
+   },
+   {
+    "name": "半導體",
+    "pct": 0.0188
+   },
+   {
+    "name": "化學",
+    "pct": 0.0184
+   },
+   {
+    "name": "水泥窯製",
+    "pct": 0.0151
+   },
+   {
+    "name": "金融保險",
+    "pct": 0.015
+   },
+   {
+    "name": "航運",
+    "pct": 0.0135
+   },
+   {
+    "name": "其他",
+    "pct": 0.0129
+   },
+   {
+    "name": "汽車",
+    "pct": 0.0123
+   },
+   {
+    "name": "化學生技醫療",
+    "pct": 0.012
+   },
+   {
+    "name": "居家生活",
+    "pct": 0.0101
+   },
+   {
+    "name": "生技醫療",
+    "pct": 0.01
+   },
+   {
+    "name": "鋼鐵",
+    "pct": 0.0095
+   },
+   {
+    "name": "建材營造",
+    "pct": 0.0079
+   },
+   {
+    "name": "觀光餐旅",
+    "pct": 0.0046
+   },
+   {
+    "name": "橡膠",
+    "pct": 0.0044
+   },
+   {
+    "name": "貿易百貨",
+    "pct": 0.0043
+   },
+   {
+    "name": "造紙",
+    "pct": 0.0023
+   },
+   {
+    "name": "水泥",
+    "pct": 0.0015
+   },
+   {
+    "name": "食品",
+    "pct": 0.0012
+   },
+   {
+    "name": "紡織纖維",
+    "pct": -0.0062
+   },
+   {
+    "name": "電子通路",
+    "pct": -0.0108
+   }
+  ],
+  "holdings": [
+   {
+    "strategy": "A",
+    "code": "3231",
+    "price": 151.0,
+    "day": 0.030717,
+    "since": 0.024867
+   },
+   {
+    "strategy": "A",
+    "code": "2363",
+    "price": 40.95,
+    "day": 0.028894,
+    "since": 0.061947
+   },
+   {
+    "strategy": "A",
+    "code": "3022",
+    "price": 102.5,
+    "day": 0.086957,
+    "since": 0.288342
+   },
+   {
+    "strategy": "A",
+    "code": "6285",
+    "price": 265.0,
+    "day": 0.01145,
+    "since": 0.289994
+   },
+   {
+    "strategy": "A",
+    "code": "8021",
+    "price": 208.5,
+    "day": 0.080311,
+    "since": -0.070872
+   },
+   {
+    "strategy": "A",
+    "code": "2395",
+    "price": 838.0,
+    "day": 0.039702,
+    "since": 0.233795
+   },
+   {
+    "strategy": "A",
+    "code": "2467",
+    "price": 258.5,
+    "day": 0.059426,
+    "since": 0.057936
+   },
+   {
+    "strategy": "A",
+    "code": "6743",
+    "price": 36.0,
+    "day": 0.099237,
+    "since": 0.009665
+   },
+   {
+    "strategy": "A",
+    "code": "3090",
+    "price": 122.0,
+    "day": 0.012448,
+    "since": 0.161614
+   },
+   {
+    "strategy": "A",
+    "code": "4949",
+    "price": 57.2,
+    "day": 0.053407,
+    "since": 0.026641
+   },
+   {
+    "strategy": "B",
+    "code": "4770",
+    "price": 248.5,
+    "day": 0.035417,
+    "since": 0.027414
+   },
+   {
+    "strategy": "B",
+    "code": "6672",
+    "price": 322.5,
+    "day": 0.050489,
+    "since": -0.021117
+   },
+   {
+    "strategy": "B",
+    "code": "3653",
+    "price": 5515.0,
+    "day": 0.077148,
+    "since": 0.091662
+   },
+   {
+    "strategy": "B",
+    "code": "3044",
+    "price": 499.0,
+    "day": 0.038502,
+    "since": 0.021956
+   },
+   {
+    "strategy": "B",
+    "code": "6456",
+    "price": 60.3,
+    "day": 0.067257,
+    "since": 0.053904
+   },
+   {
+    "strategy": "B",
+    "code": "2465",
+    "price": 94.2,
+    "day": 0.040884,
+    "since": 0.070721
+   },
+   {
+    "strategy": "B",
+    "code": "8996",
+    "price": 1245.0,
+    "day": 0.096916,
+    "since": 0.06282
+   },
+   {
+    "strategy": "B",
+    "code": "2027",
+    "price": 46.65,
+    "day": 0.010834,
+    "since": 0.040114
+   },
+   {
+    "strategy": "B",
+    "code": "4526",
+    "price": 34.2,
+    "day": 0.033233,
+    "since": -0.010217
+   },
+   {
+    "strategy": "B",
+    "code": "1303",
+    "price": 190.0,
+    "day": 0.052632,
+    "since": -0.062922
+   },
+   {
+    "strategy": "C",
+    "code": "2072",
+    "price": 79.8,
+    "day": 0.017857,
+    "since": 0.063855
+   },
+   {
+    "strategy": "C",
+    "code": "2351",
+    "price": 111.5,
+    "day": 0.056872,
+    "since": 0.056055
+   },
+   {
+    "strategy": "C",
+    "code": "6830",
+    "price": 317.0,
+    "day": 0.098787,
+    "since": -0.021378
+   },
+   {
+    "strategy": "C",
+    "code": "7769",
+    "price": 2555.0,
+    "day": 0.06237,
+    "since": -0.054267
+   },
+   {
+    "strategy": "C",
+    "code": "6415",
+    "price": 321.0,
+    "day": 0.042208,
+    "since": 0.065936
+   },
+   {
+    "strategy": "C",
+    "code": "3450",
+    "price": 273.0,
+    "day": 0.098592,
+    "since": 0.088338
+   },
+   {
+    "strategy": "C",
+    "code": "2486",
+    "price": 124.0,
+    "day": 0.055319,
+    "since": -0.01385
+   },
+   {
+    "strategy": "C",
+    "code": "4722",
+    "price": 90.3,
+    "day": 0.036739,
+    "since": -0.028577
+   },
+   {
+    "strategy": "C",
+    "code": "8210",
+    "price": 448.0,
+    "day": 0.04918,
+    "since": 0.115552
+   },
+   {
+    "strategy": "C",
+    "code": "7822",
+    "price": 467.5,
+    "day": 0.1,
+    "since": 0.10197
+   }
+  ]
  },
  "preopen": {
   "status": "ok",
@@ -40,7 +517,9 @@
     "acc_250": 0.776
    }
   },
-  "night_alignment": 0
+  "night_alignment": 0,
+  "actual_up": true,
+  "hit": true
  },
  "intraday": {
   "status": "ok",
@@ -90,7 +569,11 @@
    "coverage_80": 0.8125,
    "mae": 0.004873,
    "n": 1936
-  }
+  },
+  "actual_up": true,
+  "hit": true,
+  "close_actual": 38774.44,
+  "in_range": true
  },
  "midday": {
   "status": "ok",
@@ -533,5 +1016,1352 @@
     "open": 0
    }
   }
+ },
+ "ma_view": {
+  "v": 1,
+  "date": "2026-12-29",
+  "close": 38774.44,
+  "pct": 0.023874,
+  "stance": "中性",
+  "score": 0,
+  "score_items": [
+   [
+    "在月線之上",
+    1
+   ],
+   [
+    "在季線之下",
+    -2
+   ],
+   [
+    "月線下彎",
+    -1
+   ],
+   [
+    "站上月線個股過半",
+    1
+   ],
+   [
+    "營收偏強",
+    1
+   ]
+  ],
+  "headline": "加權指數 38,774（+2.39%），站上月線（38,742）",
+  "events": [
+   "站上月線（38,742）"
+  ],
+  "flows_pending": true,
+  "support": {
+   "name": "月線",
+   "price": 38741.75
+  },
+  "resistance": {
+   "name": "年線",
+   "price": 40595.53
+  },
+  "paras": {
+   "技術面": "收盤在週線、月線之上，季線、半年線、年線之下；已連續 43 日處於季線之下；均線糾結；月線下彎、季線下彎（與 5 天前相比）；與月線乖離 +0.1%。",
+   "量能": "成交金額 5,250 億，為前 20 日均量的 0.69 倍，價漲量縮。",
+   "法人籌碼": "三大法人買賣超尚未公布（約 15:00 後），略過。",
+   "市場廣度": "上漲 834 家、下跌 168 家；站上月線的個股 55%、站上季線 23%。",
+   "基本面": "最新已公告的 2026 年 11 月月營收，年增為正的公司占 72%（比前月增 0.5 個百分點），偏強。",
+   "看法": "中性：多空訊號分歧，宜等方向明確。支撐：月線 38,742；壓力：年線 40,596。"
+  }
+ },
+ "rule": {
+  "made_at": "13:55",
+  "final": true,
+  "version": 2,
+  "date": "2026-12-29",
+  "rsi": 48.37896,
+  "lower": 35447.258384,
+  "index": 38774.44,
+  "ma20": 38741.748,
+  "cond": false,
+  "new": false,
+  "prev_cond": false,
+  "skipped_today": [],
+  "open": {
+   "0050": [
+    {
+     "asset": "0050",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 100.6,
+     "macd_exit": null,
+     "mkt_exit": null,
+     "hit_date": null,
+     "live": false,
+     "open": true,
+     "now_price": 90.8,
+     "now_ret": -0.097416,
+     "days": 39,
+     "macd": {
+      "hist": [
+       0.324577,
+       0.328339,
+       0.460122
+      ],
+      "shrink": 0,
+      "sold": false
+     },
+     "mkt": {
+      "index": 38774.44,
+      "ma": 38741.748,
+      "reached": false,
+      "sold": false
+     },
+     "long": false
+    }
+   ],
+   "2330": [
+    {
+     "asset": "2330",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 2295.0,
+     "macd_exit": null,
+     "mkt_exit": {
+      "date": "2026-11-11",
+      "price": 2395.0,
+      "ret": 0.043573
+     },
+     "hit_date": "2026-11-11",
+     "live": false,
+     "open": true,
+     "now_price": 2140.0,
+     "now_ret": -0.064445,
+     "days": 39,
+     "macd": {
+      "hist": [
+       8.387864,
+       9.170618,
+       10.82877
+      ],
+      "shrink": 0,
+      "sold": false
+     },
+     "mkt": {
+      "index": 38774.44,
+      "ma": 38741.748,
+      "reached": true,
+      "sold": true
+     },
+     "long": false
+    }
+   ],
+   "2317": [
+    {
+     "asset": "2317",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 245.5,
+     "macd_exit": null,
+     "mkt_exit": null,
+     "hit_date": null,
+     "live": false,
+     "open": true,
+     "now_price": 229.0,
+     "now_ret": -0.06721,
+     "days": 39,
+     "macd": {
+      "hist": [
+       2.066755,
+       1.939156,
+       2.167322
+      ],
+      "shrink": 0,
+      "sold": false
+     },
+     "mkt": {
+      "index": 38774.44,
+      "ma": 38741.748,
+      "reached": false,
+      "sold": false
+     },
+     "long": false
+    }
+   ],
+   "2454": [
+    {
+     "asset": "2454",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 3675.0,
+     "macd_exit": null,
+     "mkt_exit": {
+      "date": "2026-11-10",
+      "price": 3830.0,
+      "ret": 0.042177
+     },
+     "hit_date": "2026-11-10",
+     "live": false,
+     "open": true,
+     "now_price": 3675.0,
+     "now_ret": -0.0,
+     "days": 39,
+     "macd": {
+      "hist": [
+       4.013662,
+       -1.473455,
+       8.725857
+      ],
+      "shrink": 0,
+      "sold": false
+     },
+     "mkt": {
+      "index": 38774.44,
+      "ma": 38741.748,
+      "reached": true,
+      "sold": true
+     },
+     "long": false
+    }
+   ],
+   "1717": [
+    {
+     "asset": "1717",
+     "lot": 19,
+     "entry_date": "2026-11-03",
+     "entry_price": 62.3,
+     "macd_exit": null,
+     "mkt_exit": null,
+     "hit_date": null,
+     "live": false,
+     "open": true,
+     "now_price": 47.6,
+     "now_ret": -0.235955,
+     "days": 39,
+     "macd": {
+      "hist": [
+       0.14094,
+       0.111548,
+       0.223567
+      ],
+      "shrink": 0,
+      "sold": false
+     },
+     "mkt": {
+      "index": 38774.44,
+      "ma": 38741.748,
+      "reached": false,
+      "sold": false
+     },
+     "long": false
+    }
+   ]
+  },
+  "recent": [
+   {
+    "asset": "2330",
+    "lot": 17,
+    "entry_date": "2025-03-31",
+    "entry_price": 910.0,
+    "macd_exit": {
+     "date": "2025-05-16",
+     "price": 998.0,
+     "ret": 0.096703
+    },
+    "mkt_exit": {
+     "date": "2025-04-01",
+     "price": 944.0,
+     "ret": 0.037363
+    },
+    "hit_date": "2025-04-01",
+    "live": false,
+    "ret": 0.067033,
+    "days": 31
+   },
+   {
+    "asset": "2454",
+    "lot": 17,
+    "entry_date": "2025-03-31",
+    "entry_price": 1390.0,
+    "macd_exit": {
+     "date": "2025-07-16",
+     "price": 1410.0,
+     "ret": 0.034365
+    },
+    "mkt_exit": {
+     "date": "2025-04-01",
+     "price": 1460.0,
+     "ret": 0.05036
+    },
+    "hit_date": "2025-04-01",
+    "live": false,
+    "ret": 0.042362,
+    "days": 73
+   },
+   {
+    "asset": "0050",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 158.4,
+    "macd_exit": {
+     "date": "2025-05-07",
+     "price": 170.35,
+     "ret": 0.075442
+    },
+    "mkt_exit": {
+     "date": "2025-04-11",
+     "price": 164.55,
+     "ret": 0.038826
+    },
+    "hit_date": "2025-04-11",
+    "live": false,
+    "ret": 0.057134,
+    "days": 21
+   },
+   {
+    "asset": "1717",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 25.65,
+    "macd_exit": {
+     "date": "2025-05-14",
+     "price": 26.6,
+     "ret": 0.086031
+    },
+    "mkt_exit": {
+     "date": "2025-04-15",
+     "price": 27.2,
+     "ret": 0.060429
+    },
+    "hit_date": "2025-04-15",
+    "live": false,
+    "ret": 0.07323,
+    "days": 26
+   },
+   {
+    "asset": "2317",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 138.5,
+    "macd_exit": {
+     "date": "2025-05-08",
+     "price": 146.0,
+     "ret": 0.054152
+    },
+    "mkt_exit": {
+     "date": "2025-06-02",
+     "price": 152.5,
+     "ret": 0.101083
+    },
+    "hit_date": "2025-04-29",
+    "live": false,
+    "ret": 0.077617,
+    "days": 38
+   },
+   {
+    "asset": "2330",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 848.0,
+    "macd_exit": {
+     "date": "2025-05-07",
+     "price": 928.0,
+     "ret": 0.09434
+    },
+    "mkt_exit": {
+     "date": "2025-04-11",
+     "price": 889.0,
+     "ret": 0.048349
+    },
+    "hit_date": "2025-04-11",
+    "live": false,
+    "ret": 0.071344,
+    "days": 21
+   },
+   {
+    "asset": "2454",
+    "lot": 18,
+    "entry_date": "2025-04-07",
+    "entry_price": 1295.0,
+    "macd_exit": {
+     "date": "2025-07-15",
+     "price": 1395.0,
+     "ret": 0.098434
+    },
+    "mkt_exit": {
+     "date": "2025-04-11",
+     "price": 1385.0,
+     "ret": 0.069498
+    },
+    "hit_date": "2025-04-11",
+    "live": false,
+    "ret": 0.083966,
+    "days": 69
+   },
+   {
+    "asset": "0050",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 84.45,
+    "macd_exit": {
+     "date": "2026-12-07",
+     "price": 91.65,
+     "ret": 0.085258
+    },
+    "mkt_exit": {
+     "date": "2026-11-23",
+     "price": 87.0,
+     "ret": 0.030195
+    },
+    "hit_date": "2026-11-23",
+    "live": false,
+    "ret": 0.057726,
+    "days": 11
+   },
+   {
+    "asset": "1717",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 48.0,
+    "macd_exit": {
+     "date": "2026-12-07",
+     "price": 50.6,
+     "ret": 0.054167
+    },
+    "mkt_exit": {
+     "date": "2026-11-23",
+     "price": 50.0,
+     "ret": 0.041667
+    },
+    "hit_date": "2026-11-23",
+    "live": false,
+    "ret": 0.047917,
+    "days": 11
+   },
+   {
+    "asset": "2317",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 210.0,
+    "macd_exit": {
+     "date": "2026-12-08",
+     "price": 217.0,
+     "ret": 0.033333
+    },
+    "mkt_exit": {
+     "date": "2026-11-24",
+     "price": 226.5,
+     "ret": 0.078571
+    },
+    "hit_date": "2026-11-24",
+    "live": false,
+    "ret": 0.055952,
+    "days": 12
+   },
+   {
+    "asset": "2330",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 2000.0,
+    "macd_exit": {
+     "date": "2026-12-07",
+     "price": 2140.0,
+     "ret": 0.07
+    },
+    "mkt_exit": {
+     "date": "2026-11-24",
+     "price": 2230.0,
+     "ret": 0.115
+    },
+    "hit_date": "2026-11-24",
+    "live": false,
+    "ret": 0.0925,
+    "days": 11
+   },
+   {
+    "asset": "2454",
+    "lot": 20,
+    "entry_date": "2026-11-20",
+    "entry_price": 3350.0,
+    "macd_exit": {
+     "date": "2026-11-26",
+     "price": 3705.0,
+     "ret": 0.10597
+    },
+    "mkt_exit": {
+     "date": "2026-11-23",
+     "price": 3685.0,
+     "ret": 0.1
+    },
+    "hit_date": "2026-11-23",
+    "live": false,
+    "ret": 0.102985,
+    "days": 4
+   }
+  ],
+  "stats": {
+   "回測": {
+    "n": 95,
+    "win": 1.0,
+    "avg": 0.066202,
+    "open": 5
+   },
+   "上線後": {
+    "n": 0,
+    "win": null,
+    "avg": null,
+    "open": 0
+   }
+  }
+ },
+ "alert": {
+  "date": "2026-12-29",
+  "close": 38774.44,
+  "levels": {
+   "s60": {
+    "name": "60 日低點",
+    "side": -1,
+    "prior": 36033.29,
+    "broke": false,
+    "next": 36033.29,
+    "next_date": "2026-11-20",
+    "dist": -0.070695,
+    "last_break": "2026-11-20",
+    "since": 26
+   },
+   "s120": {
+    "name": "120 日低點",
+    "side": -1,
+    "prior": 36033.29,
+    "broke": false,
+    "next": 36033.29,
+    "next_date": "2026-11-20",
+    "dist": -0.070695,
+    "last_break": "2026-11-20",
+    "since": 26
+   },
+   "r20": {
+    "name": "20 日高點",
+    "side": 1,
+    "prior": 42043.09,
+    "broke": false,
+    "next": 42043.09,
+    "next_date": "2026-12-03",
+    "dist": 0.084299,
+    "last_break": "2026-10-06",
+    "since": 56
+   },
+   "r60": {
+    "name": "60 日高點",
+    "side": 1,
+    "prior": 49822.55,
+    "broke": false,
+    "next": 49822.55,
+    "next_date": "2026-10-06",
+    "dist": 0.284933,
+    "last_break": "2026-10-06",
+    "since": 56
+   }
+  },
+  "stats": {
+   "base": {
+    "n": 2405,
+    "crash": 0.104782,
+    "boom": 0.114761,
+    "up20": 0.63659
+   },
+   "s60": {
+    "n": 42,
+    "crash": 0.285714,
+    "boom": 0.238095,
+    "up20": 0.5
+   },
+   "s120": {
+    "n": 24,
+    "crash": 0.375,
+    "boom": 0.208333,
+    "up20": 0.5
+   },
+   "r20": {
+    "n": 209,
+    "crash": 0.033493,
+    "boom": 0.110048,
+    "up20": 0.684211
+   },
+   "r60": {
+    "n": 159,
+    "crash": 0.044025,
+    "boom": 0.106918,
+    "up20": 0.672956
+   }
+  },
+  "danger": false,
+  "breakout": false,
+  "zone": false,
+  "bw": {
+   "value": 0.170074,
+   "pct": 0.732,
+   "median": 0.063781,
+   "q10": 0.035216,
+   "q90": 0.144378,
+   "bucket": 3,
+   "stats": [
+    {
+     "name": "最窄 10%（擠壓）",
+     "lo": 0.0,
+     "hi": 0.1,
+     "n": 225,
+     "crash": 0.062222,
+     "boom": 0.048889,
+     "absr": 0.021329,
+     "exp": 1.741597
+    },
+    {
+     "name": "偏窄",
+     "lo": 0.1,
+     "hi": 0.3,
+     "n": 463,
+     "crash": 0.066955,
+     "boom": 0.090713,
+     "absr": 0.025351,
+     "exp": 1.438395
+    },
+    {
+     "name": "一般",
+     "lo": 0.3,
+     "hi": 0.7,
+     "n": 833,
+     "crash": 0.111645,
+     "boom": 0.093637,
+     "absr": 0.029004,
+     "exp": 1.027913
+    },
+    {
+     "name": "偏寬",
+     "lo": 0.7,
+     "hi": 0.9,
+     "n": 513,
+     "crash": 0.107212,
+     "boom": 0.122807,
+     "absr": 0.029694,
+     "exp": 0.747542
+    },
+    {
+     "name": "最寬 10%",
+     "lo": 0.9,
+     "hi": 1.0,
+     "n": 343,
+     "crash": 0.172012,
+     "boom": 0.239067,
+     "absr": 0.036536,
+     "exp": 0.568798
+    }
+   ]
+  }
+ },
+ "stock_alert": {
+  "date": "2026-12-29",
+  "stats": {
+   "month": "2026-12",
+   "made": "2026-12-17",
+   "top_n": 150,
+   "big": 0.1,
+   "base": {
+    "n": 360150,
+    "crash": 0.111989,
+    "boom": 0.145259,
+    "up20": 0.525628
+   },
+   "s60": {
+    "n": 9037,
+    "crash": 0.19564,
+    "boom": 0.146177,
+    "up20": 0.53624
+   },
+   "s120": {
+    "n": 5403,
+    "crash": 0.221359,
+    "boom": 0.158616,
+    "up20": 0.545438
+   },
+   "r20": {
+    "n": 22692,
+    "crash": 0.098978,
+    "boom": 0.166534,
+    "up20": 0.519743
+   },
+   "r60": {
+    "n": 12898,
+    "crash": 0.110482,
+    "boom": 0.187238,
+    "up20": 0.511707
+   },
+   "r240": {
+    "n": 7416,
+    "crash": 0.124191,
+    "boom": 0.222762,
+    "up20": 0.533846
+   }
+  },
+  "stocks": [
+   {
+    "code": "0050",
+    "tags": [
+     "反彈規則"
+    ],
+    "status": "ok",
+    "close": 90.8,
+    "chg": 0.021947,
+    "name": "元大台灣50",
+    "levels": {
+     "s60": {
+      "prior": 84.45,
+      "broke": false,
+      "next": 84.45,
+      "dist": -0.069934
+     },
+     "s120": {
+      "prior": 84.45,
+      "broke": false,
+      "next": 84.45,
+      "dist": -0.069934
+     },
+     "r20": {
+      "prior": 99.2,
+      "broke": false,
+      "next": 99.2,
+      "dist": 0.092511
+     },
+     "r60": {
+      "prior": 116.5,
+      "broke": false,
+      "next": 116.5,
+      "dist": 0.28304
+     },
+     "r240": {
+      "prior": 116.5,
+      "broke": false,
+      "next": 116.5,
+      "dist": 0.28304
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "2330",
+    "tags": [
+     "反彈規則"
+    ],
+    "status": "ok",
+    "close": 2140.0,
+    "chg": 0.009434,
+    "name": "台積電",
+    "levels": {
+     "s60": {
+      "prior": 1993.386792,
+      "broke": false,
+      "next": 1993.386792,
+      "dist": -0.068511
+     },
+     "s120": {
+      "prior": 1993.386792,
+      "broke": false,
+      "next": 1993.386792,
+      "dist": -0.068511
+     },
+     "r20": {
+      "prior": 2307.345212,
+      "broke": false,
+      "next": 2307.345212,
+      "dist": 0.078199
+     },
+     "r60": {
+      "prior": 2576.452429,
+      "broke": false,
+      "next": 2576.452429,
+      "dist": 0.20395
+     },
+     "r240": {
+      "prior": 2576.452429,
+      "broke": false,
+      "next": 2576.452429,
+      "dist": 0.20395
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "2317",
+    "tags": [
+     "反彈規則"
+    ],
+    "status": "ok",
+    "close": 229.0,
+    "chg": 0.026906,
+    "name": "鴻海",
+    "levels": {
+     "s60": {
+      "prior": 206.0,
+      "broke": false,
+      "next": 206.0,
+      "dist": -0.100437
+     },
+     "s120": {
+      "prior": 206.0,
+      "broke": false,
+      "next": 206.0,
+      "dist": -0.100437
+     },
+     "r20": {
+      "prior": 228.0,
+      "broke": true,
+      "next": 229.0,
+      "dist": 0.0
+     },
+     "r60": {
+      "prior": 256.0,
+      "broke": false,
+      "next": 256.0,
+      "dist": 0.117904
+     },
+     "r240": {
+      "prior": 300.053952,
+      "broke": false,
+      "next": 300.053952,
+      "dist": 0.310279
+     }
+    },
+    "danger": [],
+    "breakout": [
+     "r20"
+    ]
+   },
+   {
+    "code": "2454",
+    "tags": [
+     "反彈規則"
+    ],
+    "status": "ok",
+    "close": 3675.0,
+    "chg": 0.057554,
+    "name": "聯發科",
+    "levels": {
+     "s60": {
+      "prior": 3350.0,
+      "broke": false,
+      "next": 3350.0,
+      "dist": -0.088435
+     },
+     "s120": {
+      "prior": 3150.0,
+      "broke": false,
+      "next": 3150.0,
+      "dist": -0.142857
+     },
+     "r20": {
+      "prior": 4160.0,
+      "broke": false,
+      "next": 4160.0,
+      "dist": 0.131973
+     },
+     "r60": {
+      "prior": 5165.0,
+      "broke": false,
+      "next": 5165.0,
+      "dist": 0.405442
+     },
+     "r240": {
+      "prior": 5285.0,
+      "broke": false,
+      "next": 5285.0,
+      "dist": 0.438095
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "1717",
+    "tags": [
+     "反彈規則"
+    ],
+    "status": "ok",
+    "close": 47.6,
+    "chg": 0.037037,
+    "name": "長興",
+    "levels": {
+     "s60": {
+      "prior": 45.9,
+      "broke": false,
+      "next": 45.9,
+      "dist": -0.035714
+     },
+     "s120": {
+      "prior": 45.9,
+      "broke": false,
+      "next": 45.9,
+      "dist": -0.035714
+     },
+     "r20": {
+      "prior": 56.6,
+      "broke": false,
+      "next": 56.6,
+      "dist": 0.189076
+     },
+     "r60": {
+      "prior": 75.6,
+      "broke": false,
+      "next": 75.6,
+      "dist": 0.588235
+     },
+     "r240": {
+      "prior": 85.4,
+      "broke": false,
+      "next": 85.4,
+      "dist": 0.794118
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "4770",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 248.5,
+    "chg": 0.035417,
+    "name": "上品",
+    "levels": {
+     "s60": {
+      "prior": 225.0,
+      "broke": false,
+      "next": 225.0,
+      "dist": -0.094567
+     },
+     "s120": {
+      "prior": 206.0,
+      "broke": false,
+      "next": 206.0,
+      "dist": -0.171026
+     },
+     "r20": {
+      "prior": 259.0,
+      "broke": false,
+      "next": 259.0,
+      "dist": 0.042254
+     },
+     "r60": {
+      "prior": 313.5,
+      "broke": false,
+      "next": 313.5,
+      "dist": 0.261569
+     },
+     "r240": {
+      "prior": 313.5,
+      "broke": false,
+      "next": 313.5,
+      "dist": 0.261569
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "6672",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 322.5,
+    "chg": 0.050489,
+    "name": "騰輝電子-KY",
+    "levels": {
+     "s60": {
+      "prior": 302.0,
+      "broke": false,
+      "next": 302.0,
+      "dist": -0.063566
+     },
+     "s120": {
+      "prior": 181.0,
+      "broke": false,
+      "next": 181.0,
+      "dist": -0.43876
+     },
+     "r20": {
+      "prior": 463.5,
+      "broke": false,
+      "next": 463.5,
+      "dist": 0.437209
+     },
+     "r60": {
+      "prior": 627.0,
+      "broke": false,
+      "next": 627.0,
+      "dist": 0.944186
+     },
+     "r240": {
+      "prior": 627.0,
+      "broke": false,
+      "next": 627.0,
+      "dist": 0.944186
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "3653",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 5515.0,
+    "chg": 0.077148,
+    "name": "健策",
+    "levels": {
+     "s60": {
+      "prior": 3685.0,
+      "broke": false,
+      "next": 3685.0,
+      "dist": -0.331822
+     },
+     "s120": {
+      "prior": 3051.047983,
+      "broke": false,
+      "next": 3051.047983,
+      "dist": -0.446773
+     },
+     "r20": {
+      "prior": 5505.0,
+      "broke": true,
+      "next": 5515.0,
+      "dist": 0.0
+     },
+     "r60": {
+      "prior": 7205.0,
+      "broke": false,
+      "next": 7205.0,
+      "dist": 0.306437
+     },
+     "r240": {
+      "prior": 7205.0,
+      "broke": false,
+      "next": 7205.0,
+      "dist": 0.306437
+     }
+    },
+    "danger": [],
+    "breakout": [
+     "r20"
+    ]
+   },
+   {
+    "code": "3044",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 499.0,
+    "chg": 0.038502,
+    "name": "健鼎",
+    "levels": {
+     "s60": {
+      "prior": 402.5,
+      "broke": false,
+      "next": 402.5,
+      "dist": -0.193387
+     },
+     "s120": {
+      "prior": 339.5,
+      "broke": false,
+      "next": 339.5,
+      "dist": -0.319639
+     },
+     "r20": {
+      "prior": 536.0,
+      "broke": false,
+      "next": 536.0,
+      "dist": 0.074148
+     },
+     "r60": {
+      "prior": 603.0,
+      "broke": false,
+      "next": 603.0,
+      "dist": 0.208417
+     },
+     "r240": {
+      "prior": 603.0,
+      "broke": false,
+      "next": 603.0,
+      "dist": 0.208417
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "6456",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 60.3,
+    "chg": 0.067257,
+    "name": "GIS-KY",
+    "levels": {
+     "s60": {
+      "prior": 56.0,
+      "broke": false,
+      "next": 56.0,
+      "dist": -0.07131
+     },
+     "s120": {
+      "prior": 51.2,
+      "broke": false,
+      "next": 51.2,
+      "dist": -0.150912
+     },
+     "r20": {
+      "prior": 71.8,
+      "broke": false,
+      "next": 71.8,
+      "dist": 0.190713
+     },
+     "r60": {
+      "prior": 107.5,
+      "broke": false,
+      "next": 107.5,
+      "dist": 0.782753
+     },
+     "r240": {
+      "prior": 107.5,
+      "broke": false,
+      "next": 107.5,
+      "dist": 0.782753
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "2465",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 94.2,
+    "chg": 0.040884,
+    "name": "麗臺",
+    "levels": {
+     "s60": {
+      "prior": 82.7,
+      "broke": false,
+      "next": 82.7,
+      "dist": -0.122081
+     },
+     "s120": {
+      "prior": 67.6,
+      "broke": false,
+      "next": 67.6,
+      "dist": -0.282378
+     },
+     "r20": {
+      "prior": 134.0,
+      "broke": false,
+      "next": 134.0,
+      "dist": 0.422505
+     },
+     "r60": {
+      "prior": 164.0,
+      "broke": false,
+      "next": 164.0,
+      "dist": 0.740977
+     },
+     "r240": {
+      "prior": 164.0,
+      "broke": false,
+      "next": 164.0,
+      "dist": 0.740977
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "8996",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 1245.0,
+    "chg": 0.096916,
+    "name": "高力",
+    "levels": {
+     "s60": {
+      "prior": 858.0,
+      "broke": false,
+      "next": 858.0,
+      "dist": -0.310843
+     },
+     "s120": {
+      "prior": 778.0,
+      "broke": false,
+      "next": 778.0,
+      "dist": -0.3751
+     },
+     "r20": {
+      "prior": 1395.0,
+      "broke": false,
+      "next": 1395.0,
+      "dist": 0.120482
+     },
+     "r60": {
+      "prior": 1720.0,
+      "broke": false,
+      "next": 1720.0,
+      "dist": 0.381526
+     },
+     "r240": {
+      "prior": 1720.0,
+      "broke": false,
+      "next": 1720.0,
+      "dist": 0.381526
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "2027",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 46.65,
+    "chg": 0.010834,
+    "name": "大成鋼",
+    "levels": {
+     "s60": {
+      "prior": 42.5,
+      "broke": false,
+      "next": 42.5,
+      "dist": -0.08896
+     },
+     "s120": {
+      "prior": 38.0,
+      "broke": false,
+      "next": 38.0,
+      "dist": -0.185423
+     },
+     "r20": {
+      "prior": 47.3,
+      "broke": false,
+      "next": 47.3,
+      "dist": 0.013934
+     },
+     "r60": {
+      "prior": 51.0,
+      "broke": false,
+      "next": 51.0,
+      "dist": 0.093248
+     },
+     "r240": {
+      "prior": 51.0,
+      "broke": false,
+      "next": 51.0,
+      "dist": 0.093248
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "4526",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 34.2,
+    "chg": 0.033233,
+    "name": "東台",
+    "levels": {
+     "s60": {
+      "prior": 32.1,
+      "broke": false,
+      "next": 32.1,
+      "dist": -0.061404
+     },
+     "s120": {
+      "prior": 25.2,
+      "broke": false,
+      "next": 25.2,
+      "dist": -0.263158
+     },
+     "r20": {
+      "prior": 43.8,
+      "broke": false,
+      "next": 43.8,
+      "dist": 0.280702
+     },
+     "r60": {
+      "prior": 60.3,
+      "broke": false,
+      "next": 60.3,
+      "dist": 0.763158
+     },
+     "r240": {
+      "prior": 60.3,
+      "broke": false,
+      "next": 60.3,
+      "dist": 0.763158
+     }
+    },
+    "danger": [],
+    "breakout": []
+   },
+   {
+    "code": "1303",
+    "tags": [
+     "方案 B（12 月）"
+    ],
+    "status": "ok",
+    "close": 190.0,
+    "chg": 0.052632,
+    "name": "南亞",
+    "levels": {
+     "s60": {
+      "prior": 180.5,
+      "broke": false,
+      "next": 180.5,
+      "dist": -0.05
+     },
+     "s120": {
+      "prior": 141.5,
+      "broke": false,
+      "next": 141.5,
+      "dist": -0.255263
+     },
+     "r20": {
+      "prior": 274.5,
+      "broke": false,
+      "next": 274.5,
+      "dist": 0.444737
+     },
+     "r60": {
+      "prior": 349.0,
+      "broke": false,
+      "next": 349.0,
+      "dist": 0.836842
+     },
+     "r240": {
+      "prior": 349.0,
+      "broke": false,
+      "next": 349.0,
+      "dist": 0.836842
+     }
+    },
+    "danger": [],
+    "breakout": []
+   }
+  ]
  }
 }
